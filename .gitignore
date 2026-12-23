@@ -1,0 +1,14 @@
+# 在仓库内直接开发时产生
+node_modules/
+out/
+*.log
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 密钥
+.env
+.env.*
