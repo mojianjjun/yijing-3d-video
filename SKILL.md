@@ -20,6 +20,7 @@ metadata:
 | 爻卡交叉审、人工抽审 | 1 资料层 | `tools/review_cards.py` |
 | 改了任何脚本或组件之后 | 全部 | `tools/selftest.py` |
 | 生成发布文案（标题、简介、话题、署名） | 4 季控层 | `tools/make_publish.py` |
+| 审片：对着每场画面写意见 | 4 季控层 | `tools/review_sheet.py` |
 | 核对剧本里的引文 | 1 资料层 | `E:\dsh\易经\资料库\工具\核对依据.py` |
 | 写一集剧本 | 2 剧本层 | [references/episode-schema.md](references/episode-schema.md) |
 | 渲染、出片、成片检查 | 3 组件层 | 下文「出片七步」 |
@@ -32,7 +33,7 @@ metadata:
 yijing-3d-video/
 ├─ SKILL.md                    本文件：路由
 ├─ season/                     4 季控层
-│  ├─ config.json              全季配置：节奏、音色、字体、署名、六家注疏
+│  ├─ config.json              全季配置：节奏、音色、字体、署名、六家注疏、旧稿清单
 │  ├─ series.json              全书目录：1435 个单元 → 386 短视频集 + 91 长视频集，带进度
 │  ├─ cast.json                64 卦共用卦表：上下卦、错卦、综卦、六爻
 │  ├─ PROGRESS.md              进度台账（season_check.py 自动写）
@@ -44,6 +45,8 @@ yijing-3d-video/
 │  ├─ verify_cards.py          爻卡机器验收：引文逐字回查、字段硬规则
 │  ├─ review_cards.py          交叉审调度：plan → apply → approve / rework
 │  ├─ make_publish.py          发布文案生成器
+│  ├─ review_sheet.py          审片页：按场截图 + 意见框，一键复制给 AI
+│  ├─ yjlib.py                 公共模块：文本归一化（繁简、异体、去标点）
 │  ├─ season_check.py          全季一致性校验 + 进度回写 + 总联系表
 │  └─ selftest.py              一键自测（含视觉回归、字体检查）
 ├─ data/                       核对报告与异文表（yizhuan-report.json、yizhuan-variants.md）
@@ -124,6 +127,7 @@ python scripts/tts.py content/ep101.json
 - 有 ERROR 就不会配音。校验项：卦和爻是否存在、爻变前后是否同一卦、口播字数、阿拉伯数字、屏显简体字、引文出处与背景卦是否一致、新场景的必填项、合规红线词。
 - 配音文件名带「文案 + 音色 + 语速」指纹：改了字自动重配，没改的复用。合成成功才落盘，不留半截文件。
 - 音色健康检查：`python scripts/tts.py content/ep101.json --check`（或 `--voice zh-CN-xxx`），一分钟知道某个音色是否还在。主音色连续失败会**告警**后落到备用男声，并把回退写进分镜的 `voiceFallback`，不会悄悄换；主音色恢复后重跑自动换回。
+- 引擎：默认 `edge-tts`（需联网）。本地备用 `"engine": "kokoro"`（Apache-2.0，离线；中文音色是编号如 `zm_009`，首次运行需能访问 HF 镜像下载权重）。只在两个触发点切换：edge-tts 音色再被下线、账号准备开通变现。两种引擎走同一套读音替身表，多音字都已验证。
 - 音色：旁白默认 `zh-CN-YunjianNeural`；**引文声部**在场景里写 `"voiceName": "zh-CN-YunyangNeural"`（原来的 Yunye 已被微软下线，会连续失败）。语速跟 `pace` 走：`classic` 为 `-8%`，`douyin` 为 `+10%`。
 - 多音、生僻字读音内置表已覆盖（否→痞、屯→谆、观→灌、姤→构、夬→怪、爻→摇……），本集要补的在顶层写 `pronounce`。
 
@@ -144,6 +148,14 @@ python scripts/check.py out/ep101.mp4
 ```
 
 自动核对：时长 = 分镜帧数之和、分辨率、有音轨、最长静止画面 ≤ 2 秒；生成 `out/<id>.sheet.jpg` 联系表。渲完先看联系表，再抽听含多音字的那几句。
+
+### 6.5 审片（出片后）
+
+```bash
+python <技能>/tools/review_sheet.py ep101 --open     # 生成 out/review/ep101/index.html 并打开
+```
+
+每个场景一张图（取正中一帧）配口播和意见框，有意见就写，点「复制全部意见」把文字贴给 AI 去改。回退了备用音色的句子会标出来。
 
 ### 7. 全季一致性校验（每出一集）
 
@@ -196,7 +208,7 @@ python <技能>/tools/season_check.py D:\yijing-video --sheet 10   # 另出总�
 
 ## 方向与状态
 
-- **配音引擎：edge-tts**（2026-12-28 拍板）。评估过本地模型 Kokoro-82M-v1.1-zh（Apache-2.0、离线、合成约为实时 1.5 倍、中文 100 个编号音色），结论是「更稳但不更好」：其中文训练数据少，声音感染力是弱项，而这是新号最要紧的。两个触发点要重新评估：① edge-tts 的音色再次被下线或接口连续不可用；② 账号准备开通变现——edge-tts 是非官方接口，微软条款不允许商业使用，届时换本地引擎或明确可商用的付费接口。已出的片不受影响：每句配音按「文案 + 音色 + 语速」指纹存在本地。评估记录见 `E:\dsh\易经\配音对比-Edge与Kokoro.md`。
+- **配音引擎：edge-tts 为主，kokoro 为本地备用**（2026-12-28 拍板；`"engine": "kokoro"` 可切换，已实测端到端出片）。评估过本地模型 Kokoro-82M-v1.1-zh（Apache-2.0、离线、合成约为实时 1.5 倍、中文 100 个编号音色），结论是「更稳但不更好」：其中文训练数据少，声音感染力是弱项，而这是新号最要紧的。两个触发点要重新评估：① edge-tts 的音色再次被下线或接口连续不可用；② 账号准备开通变现——edge-tts 是非官方接口，微软条款不允许商业使用，届时换本地引擎或明确可商用的付费接口。已出的片不受影响：每句配音按「文案 + 音色 + 语速」指纹存在本地。评估记录见 `E:\dsh\易经\配音对比-Edge与Kokoro.md`。
 - 声音克隆暂不做。
 
 - 主线：抖音逐爻 386 集；长视频精讲线（74 集 + 传专题）复用同一批爻卡，待短视频线跑顺后从乾卦起周更。

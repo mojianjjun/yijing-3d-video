@@ -1,0 +1,88 @@
+{
+  "_说明": "《周易》全季统一配置。每条短视频都按这里比对；改这里就等于改全季，改之前想清楚要不要重渲已出的片。",
+  "short": {
+    "_说明": "短视频线（逐爻 60 秒）",
+    "pace": "douyin",
+    "voice": "zh-CN-YunjianNeural",
+    "quoteVoice": "zh-CN-YunyangNeural",
+    "maxSeconds": 75,
+    "sceneOrder": [
+      "hook",
+      "hexagram",
+      "principle",
+      "boundary",
+      "outro"
+    ],
+    "engine": "edge-tts"
+  },
+  "long": {
+    "_说明": "长视频精讲线（每卦一集），模板待做",
+    "pace": "classic",
+    "voice": "zh-CN-YunjianNeural",
+    "quoteVoice": "zh-CN-YunyangNeural",
+    "engine": "edge-tts"
+  },
+  "fonts": {
+    "seal": "Chong Xi Small Seal",
+    "title": "KaiTi",
+    "body": "Noto Serif SC"
+  },
+  "attribution": "篆书字体：崇羲篆体（王心怡、季旭昇，CC BY-ND 3.0 TW）",
+  "library": "E:\\dsh\\易经\\资料库",
+  "cardSources": {
+    "_说明": "爻卡取注疏的六家（文件名在 资料库/公版注疏/殆知阁 下）",
+    "books": [
+      "周易正义",
+      "伊川易传",
+      "周易本义",
+      "御纂周易折中",
+      "周易集注",
+      "周易尚氏学"
+    ]
+  },
+  "_配音选型": {
+    "engine": "edge-tts",
+    "decided": "2026-12-28",
+    "rejected": "Kokoro-82M-v1.1-zh（更稳但音质上限低）",
+    "re_evaluate_when": [
+      "edge-tts 音色再次被下线或接口连续不可用",
+      "账号准备开通变现（非官方接口，微软条款不允许商业使用）"
+    ],
+    "record": "E:\\dsh\\易经\\配音对比-Edge与Kokoro.md"
+  },
+  "legacy_scripts": {
+    "_说明": "建卡之前凭记忆写的剧本，标为「旧稿」：不算合格剧本、不报错、不要发布。用卡片重写并通过交叉审后，从这里移除。",
+    "ids": [
+      "ep101",
+      "ep102",
+      "ep103",
+      "ep104",
+      "ep105",
+      "ep106",
+      "ep201",
+      "ep202",
+      "ep203",
+      "ep204",
+      "ep205",
+      "ep206",
+      "ep301",
+      "ep302",
+      "ep303",
+      "ep304",
+      "ep305",
+      "ep306",
+      "ep401",
+      "ep402",
+      "ep403",
+      "ep404",
+      "ep405",
+      "ep406",
+      "ep501",
+      "ep502",
+      "ep503",
+      "ep504",
+      "ep505",
+      "ep506"
+    ]
+  }
+}

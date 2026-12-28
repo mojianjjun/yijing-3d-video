@@ -1,0 +1,88 @@
+{
+  "id": "ep001",
+  "title": "乾卦 → 姤卦：一爻之变",
+  "voice": "zh-CN-YunjianNeural",
+  "rate": "-8%",
+  "scenes": [
+    {
+      "type": "wheel",
+      "min": 7.5,
+      "voice": "三千年前，中国人用两个符号，画出了天地变化的规律。",
+      "overlay": {
+        "tag": "先天八卦",
+        "tagPos": "tr",
+        "title": "易經",
+        "vertical": true,
+        "note": "兩個符號 · 畫盡天地變化",
+        "noteAfter": 72
+      },
+      "voiceFile": "audio/ep001/01-96dbc2a798.mp3",
+      "voiceDur": 6.6,
+      "frames": 261
+    },
+    {
+      "type": "hexagram",
+      "hexagram": 1,
+      "min": 7.5,
+      "voice": "乾卦，六爻皆阳，天中有天，是《周易》六十四卦的第一卦。",
+      "overlay": {
+        "kicker": "第一卦",
+        "title": "乾",
+        "subtitle": "乾為天",
+        "note": "六爻皆陽 · 天中有天"
+      },
+      "voiceFile": "audio/ep001/02-47184aced7.mp3",
+      "voiceDur": 6.792,
+      "frames": 267
+    },
+    {
+      "type": "hexagram",
+      "hexagram": 1,
+      "yao": 1,
+      "min": 7,
+      "voice": "最下面这一爻叫初九，爻辞是：潜龙勿用。",
+      "overlay": {
+        "tag": "爻辭",
+        "tagPos": "tr"
+      },
+      "voiceFile": "audio/ep001/03-14111fd4ad.mp3",
+      "voiceDur": 5.304,
+      "frames": 222
+    },
+    {
+      "type": "morph",
+      "from": 1,
+      "to": 44,
+      "morphAt": 48,
+      "min": 9,
+      "voice": "当初爻由阳变阴，乾卦就变成了姤卦。一爻之变，天风相遇。",
+      "overlay": {
+        "tag": "爻變",
+        "tagPos": "tl",
+        "title": "初九 · 潛龍勿用",
+        "titleSize": 60,
+        "note": "初爻由陽變陰"
+      },
+      "voiceFile": "audio/ep001/04-4a3175150c.mp3",
+      "voiceDur": 7.248,
+      "frames": 280
+    },
+    {
+      "type": "quote",
+      "hexagram": 1,
+      "yao": 6,
+      "min": 4.5,
+      "voice": "亢龙有悔，盈不可久也。",
+      "overlay": {
+        "title": "亢龍有悔",
+        "subtitle": "盈不可久也",
+        "note": "《周易 · 乾 · 象傳》",
+        "stamp": true
+      },
+      "voiceFile": "audio/ep001/05-501a9f4c4b.mp3",
+      "voiceDur": 3.624,
+      "frames": 172
+    }
+  ],
+  "lead": 24
+}
