@@ -11,11 +11,6 @@
   python build_cards.py all            全书 386 爻（原始材料包，不压卡）
 """
 import argparse, json, os, re, sys
-try:
-    import opencc
-except ImportError:
-    import subprocess; subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'opencc-python-reimplemented'], check=True); import opencc
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
 SEASON = os.path.join(ROOT, 'season')
@@ -31,11 +26,8 @@ def mark_zhengyi(text):
     return '〔王弼注〕' + head.strip() + ' 〔孔颖达疏〕' + tail.strip()
 
 
-t2s = opencc.OpenCC('t2s').convert
-# 刻本异体字：OpenCC 不认，定位前统一归并（书文和搜索键都过一遍）
-VARIANT = str.maketrans({'濳': '潜', '隂': '阴', '徳': '德', '羣': '群', '卽': '即', '眀': '明', '乗': '乘', '凢': '凡', '亊': '事'})
-PUNCT = '，。、；：「」『』“”\'（）()？！?·《》/＿-[]【】：:‘’'
-strip = lambda s: re.sub(r'[\s，。、；：「」『』“”"\'（）()？！?·《》/＿\-\[\]【】：:‘’]', '', s)
+sys.path.insert(0, HERE)
+from yjlib import t2s, strip, VARIANT, PUNCT   # 归一化规则只此一份（与 verify_cards 共用）
 
 # —— 全书数据（从 series.json 取，它是数据表的镜像）——
 series = json.load(open(os.path.join(SEASON, 'series.json'), encoding='utf-8'))
@@ -44,20 +36,34 @@ def unit(n, k): return U[f'y{n:03d}-{k}']
 
 # —— 书全文（缓存）——
 _text = {}
+CACHE_DIR = os.path.join(SEASON, 'cards', '_raw', '.cache')      # 随材料包一起，不进仓库
 def book_text(b):
-    if b not in _text:
-        p = os.path.join(LIB, '公版注疏', '殆知阁', b + '.txt')
-        raw = open(p, encoding='utf-8', errors='ignore').read()
-        # 归一（逐字转简体、去标点空白）并保留到原文的位置映射：搜索用归一文本，切出的原文保留标点
-        cc = opencc.OpenCC('t2s')
-        flat, posmap = [], []
-        for i, ch in enumerate(raw):
-            if ch.isspace() or ch in PUNCT:
-                continue
-            c2 = cc.convert(ch).translate(VARIANT)
-            for c in c2:
-                flat.append(c); posmap.append(i)
-        _text[b] = (raw, ''.join(flat), posmap)
+    """书全文的归一结果（逐字转简体、去标点空白 + 到原文的位置映射）。
+    六本书约 130 万字逐字转换要几十秒，结果只和源文件有关，所以按文件修改时间缓存到磁盘。"""
+    if b in _text:
+        return _text[b]
+    src = os.path.join(LIB, '公版注疏', '殆知阁', b + '.txt')
+    raw = open(src, encoding='utf-8', errors='ignore').read()
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    cache = os.path.join(CACHE_DIR, b + '.pkl')
+    mtime = os.path.getmtime(src)
+    if os.path.exists(cache):
+        try:
+            import pickle
+            c = pickle.load(open(cache, 'rb'))
+            if c.get('mtime') == mtime and c.get('n') == len(raw):
+                _text[b] = (raw, c['flat'], c['posmap']); return _text[b]
+        except Exception:
+            pass                                   # 缓存坏了就当没有，重算
+    flat, posmap = [], []
+    for i, ch in enumerate(raw):
+        if ch.isspace() or ch in PUNCT:
+            continue
+        for c in t2s(ch).translate(VARIANT):
+            flat.append(c); posmap.append(i)
+    import pickle
+    _text[b] = (raw, ''.join(flat), posmap)
+    pickle.dump({'mtime': mtime, 'n': len(raw), 'flat': _text[b][1], 'posmap': posmap}, open(cache, 'wb'))
     return _text[b]
 
 def key_of(n, k):
@@ -179,4 +185,4 @@ for n in hexes:
         f = sum(1 for e in rc['excerpts'] if e['found']); tot += 6; found += f
         miss = [e['book'] for e in rc['excerpts'] if not e['found']]
         print(f"{rc['id']} {rc['hex_name']}·{rc['yao_name']:<4} 六家命中 {f}/6{'  缺：' + '、'.join(miss) if miss else ''}  国学梦故事 {'有' if rc['modern']['story'] else '无'}")
-print(f'\n原始材料包 {len(os.listdir(outdir))} 个，写入 {outdir}；六家定位命中 {found}/{tot}')
+print(f'\n原始材料包 {len([f for f in os.listdir(outdir) if f.endswith(".json")])} 个，写入 {outdir}；六家定位命中 {found}/{tot}')

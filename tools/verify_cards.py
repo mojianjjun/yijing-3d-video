@@ -11,23 +11,13 @@
 输出：每张卡一行；有 FAIL 的卡不能进人审。退出码 = 有 FAIL 的卡数（封顶 1）。
 """
 import glob, json, os, re, sys
-try:
-    import opencc
-except ImportError:
-    import subprocess; subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'opencc-python-reimplemented'], check=True); import opencc
-
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from yjlib import t2s, norm, is_simp   # 与 build_cards 同一套归一化
+
 CARDS = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'season', 'cards')
 RAW = os.path.join(CARDS, '_raw')
-t2s = opencc.OpenCC('t2s').convert
-VARIANT = str.maketrans({'濳': '潜', '隂': '阴', '徳': '德', '羣': '群', '卽': '即', '眀': '明', '乗': '乘', '凢': '凡', '亊': '事'})
-def norm(s): return re.sub(r'[\s，。、；：「」『』“”"\'（）()？！?·《》/＿\-\[\]【】：:‘’]', '', t2s(s)).translate(VARIANT)
-# 简体字判断：转成繁体后变了字形的才算简体（不手打字表，手打会把繁简同形的字误判）；
-# 下面这些字繁体里本来就有，转过去会变但不算简体
-BOTH = set('后于里系表台云谷斗面松征复几划代号国')
-s2t = opencc.OpenCC('s2t').convert
-def is_simp(ch):
-    return not BOTH.__contains__(ch) and s2t(ch) != ch
+
 def check(path):
     c = json.load(open(path, encoding='utf-8'))
     raw_p = os.path.join(RAW, os.path.basename(path))

@@ -8,7 +8,8 @@
 |---|---|---|
 | `id` | string | 集 ID，如 `ep001`。必须与文件名一致；决定音频目录与输出文件名 |
 | `title` | string? | 仅作备注 |
-| `voice` | string? | edge-tts 音色，默认 `zh-CN-YunjianNeural`。备选：`zh-CN-YunyangNeural`（云扬，沉稳，引文声部默认用它；原推荐的 Yunye 已被下线）、`zh-CN-YunxiNeural`（年轻）、`zh-CN-XiaoxiaoNeural`（女） |
+| `engine` | string? | 配音引擎：`edge`（默认，需联网）或 `kokoro`（本地离线，音色写编号如 `zm_009`） |
+| `voice` | string? | 音色，默认 `zh-CN-YunjianNeural`。备选：`zh-CN-YunyangNeural`（云扬，沉稳，引文声部默认用它；原推荐的 Yunye 已被下线）、`zh-CN-YunxiNeural`（年轻）、`zh-CN-XiaoxiaoNeural`（女） |
 | `rate` | string? | 语速，默认 `-8%` |
 | `lead` | number? | 场景开始到出声的帧数，默认 24（0.8s） |
 | `tail` | number? | 读完后的留白秒数，默认 1.3 |

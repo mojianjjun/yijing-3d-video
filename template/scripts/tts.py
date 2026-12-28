@@ -26,6 +26,10 @@ import validate  # noqa: E402
 
 FPS = 30
 DEFAULT_VOICE = "zh-CN-YunjianNeural"
+# 引擎：edge-tts（默认，需联网）或 kokoro（本地离线，Apache-2.0，中文音色为编号 zm_xxx / zf_xxx）。
+# 2026-12-28 拍板默认用 edge-tts；触发点：音色再被下线、账号准备开通变现（edge-tts 非官方接口，条款不允许商用）。
+ENGINES = ("edge", "kokoro")
+KOKORO_REPO = "hexgrad/Kokoro-82M-v1.1-zh"
 # 主音色被微软下线或连续不可用时的备用音色。回退一定告警并写进分镜（scene.voiceFallback），不许悄悄换；
 # 指纹里带的是实际使用的音色，所以主音色恢复后会自动换回去。
 FALLBACK_VOICE = {"zh-CN-YunjianNeural": "zh-CN-YunxiNeural", "zh-CN-YunyangNeural": "zh-CN-YunxiaNeural"}
@@ -109,6 +113,32 @@ async def synth(text: str, voice: str, rate: str, out: str) -> None:
     raise RuntimeError(f"TTS failed: voice={voice} text={text[:12]}… —— 若连续多次只在这一音色上失败，说明该音色已不可用，换一个 voice / voiceName")
 
 
+def synth_kokoro(text: str, voice: str, rate: str, out: str) -> None:
+    """本地 Kokoro 合成（24kHz）。rate 形如 +10% / -8%，换算成语速倍率。首次运行会下载权重，需能访问 HF 镜像。"""
+    import re as _re, numpy as np, soundfile as sf
+    os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
+    from kokoro import KPipeline
+    global _kokoro_pipe
+    try:
+        pipe = _kokoro_pipe
+    except NameError:
+        pipe = _kokoro_pipe = KPipeline(lang_code="z", repo_id=KOKORO_REPO)
+    m = _re.match(r"([+-])(\d+)%", rate or "+0%")
+    speed = 1.0 + (1 if m.group(1) == "+" else -1) * int(m.group(2)) / 100 if m else 1.0
+    audio = None
+    for res in pipe(text, voice=voice, speed=speed):
+        audio = res.audio; break
+    if audio is None:
+        raise RuntimeError(f"Kokoro 合成失败：voice={voice} text={text[:12]}…")
+    part = out + ".part.wav"
+    sf.write(part, audio.numpy() if hasattr(audio, "numpy") else np.asarray(audio), 24000)
+    import subprocess
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", part, "-b:a", "96k", out], check=True)
+    os.remove(part)
+    if os.path.getsize(out) < 200:
+        raise RuntimeError("audio too short")
+
+
 async def check_voices(voices: list[str]) -> int:
     """音色健康检查：各合成一句短的，报告可用与否，不写任何音频。返回不可用的个数。"""
     import tempfile
@@ -130,6 +160,7 @@ async def check_voices(voices: list[str]) -> int:
 async def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("content", nargs="?", default=None, help="content/epNNN.json")
+    ap.add_argument("--engine", default=None, choices=ENGINES, help="配音引擎，默认 edge；kokoro 为本地离线备用")
     ap.add_argument("--check", action="store_true", help="只做音色健康检查，不生成配音：检查本集用到的所有音色，或 --voice 指定的音色")
     ap.add_argument("--voice", default=None)
     ap.add_argument("--rate", default=None)
@@ -142,6 +173,14 @@ async def main() -> int:
 
     if args.check:
         voices = set(([args.voice] if args.voice else []))
+        if (args.engine or "edge") == "kokoro":
+            bad = 0
+            for v in sorted(voices or {"zm_009"}):
+                try:
+                    synth_kokoro("潜龙勿用。", v, "+0%", os.path.join(audio_dir, "_check.mp3")); print(f"OK    {v}（kokoro）")
+                except Exception as e:
+                    print(f"FAIL  {v}（kokoro）{e.__class__.__name__}"); bad += 1
+            return 1 if bad else 0
         if args.content:
             ep0 = json.load(open(args.content, encoding="utf-8"))
             voices |= {ep0.get("voice") or DEFAULT_VOICE} | {sc.get("voiceName") for sc in ep0["scenes"] if sc.get("voiceName")}
@@ -165,6 +204,10 @@ async def main() -> int:
 
     ep_id = ep["id"]
     voice = args.voice or ep.get("voice") or DEFAULT_VOICE
+    engine = args.engine or ep.get("engine") or "edge"
+    if engine not in ENGINES:
+        print(f"ERROR 未知 engine「{engine}」，可选 edge / kokoro"); return 2
+    do_synth = synth_kokoro if engine == "kokoro" else synth
     pace = ep.get("pace", "classic")
     rate = args.rate or ep.get("rate") or PACE[pace]["rate"]
     if pace not in PACE:
@@ -189,7 +232,7 @@ async def main() -> int:
             spoken = spoken_text(text, {**ep_pron, **(scene.get("pronounce") or {})})
             # 引文声部：场景里写 voiceName 就换人读这一句（指纹里带上音色，换了人会自动重配）
             v = scene.get("voiceName") or voice
-            tag = hashlib.sha1(f"{spoken}|{v}|{rate}".encode("utf-8")).hexdigest()[:10]
+            tag = hashlib.sha1(f"{spoken}|{v}|{rate}|{engine}".encode("utf-8")).hexdigest()[:10]
             mp3 = os.path.join(audio_dir, f"{i:02d}-{tag}.mp3")
             # 同一场景的旧指纹文件：文案已改，留着只会误导，清掉
             for stale in glob.glob(os.path.join(audio_dir, f"{i:02d}-*.mp3")) + glob.glob(os.path.join(audio_dir, f"{i:02d}.mp3")):
@@ -197,8 +240,13 @@ async def main() -> int:
                     os.remove(stale)
             if args.force or not os.path.exists(mp3):
                 try:
-                    await synth(spoken, v, rate, mp3)
+                    if engine == "kokoro":
+                        synth_kokoro(spoken, v, rate, mp3)
+                    else:
+                        await synth(spoken, v, rate, mp3)
                 except RuntimeError:
+                    if engine == "kokoro":
+                        raise
                     fb = FALLBACK_VOICE.get(v) or next((x for x in FALLBACK_ORDER if x != v), None)
                     if not fb:
                         raise
@@ -220,7 +268,7 @@ async def main() -> int:
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, f"{ep_id}.json")
     with open(out_path, "w", encoding="utf-8") as f:
-        json.dump({**ep, "lead": lead, "voice": voice, "rate": rate, "pace": pace}, f, ensure_ascii=False, indent=2)
+        json.dump({**ep, "lead": lead, "voice": voice, "rate": rate, "pace": pace, "engine": engine}, f, ensure_ascii=False, indent=2)
 
     print(f"total: {total} frames = {total / FPS:.1f}s  ->  {out_path}")
     if fallbacks:

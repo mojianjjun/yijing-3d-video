@@ -129,27 +129,34 @@ GOLD = os.path.join(TESTS, 'golden')
 def t_visual():
     ep = os.path.join(P, 'src', 'data', 'episodes', 'demo.json')
     if not os.path.exists(ep): return False, '演示集尚未配音（src/data/episodes/demo.json 不存在），先跑 tts.py content/demo.json'
-    d = json.load(open(ep, encoding='utf-8')); acc = 0; frames = []
-    for s in d['scenes']:
-        frames.append(acc + int(s['frames'] * 0.8)); acc += s['frames']
+    # 取帧不能跟着配音时长走：edge-tts 每次合成时长略有不同，按比例取帧会让入场动画的相位变化、画面产生微小差异。
+    # 这里把每个场景固定成 150 帧，取第 120 帧，画面只由代码决定。
+    d = json.load(open(ep, encoding='utf-8'))
+    for sc in d['scenes']: sc['frames'] = 150
+    fixed = os.path.join(P, 'src', 'data', 'episodes', '_selftest_demo.json')
+    json.dump(d, open(fixed, 'w', encoding='utf-8'), ensure_ascii=False)
+    frames = [i * 150 + 120 for i in range(len(d['scenes']))]
     os.makedirs(GOLD, exist_ok=True)
     tmpd = tempfile.mkdtemp(); bad = []
-    import numpy as np
-    from PIL import Image
-    for i, fr in enumerate(frames, 1):
-        out = os.path.join(tmpd, f'{i}.png')
-        run(['npx.cmd', 'remotion', 'still', 'Episode', out, '--frame=' + str(fr), '--props=src/data/episodes/demo.json'], cwd=P)
-        g = os.path.join(GOLD, f'demo-{i:02d}.jpg')
-        if args.update_golden:
-            Image.open(out).convert('RGB').save(g, quality=92); continue
-        if not os.path.exists(g):
-            Image.open(out).convert('RGB').save(g, quality=92); bad.append(f'第{i}场景无标准图，已用当前帧建立'); continue
-        a = np.asarray(Image.open(out).convert('RGB'), dtype=np.int16); b = np.asarray(Image.open(g).convert('RGB'), dtype=np.int16)
-        if a.shape != b.shape: bad.append(f'第{i}场景尺寸变了 {a.shape} vs {b.shape}'); continue
-        diff = (np.abs(a - b).max(axis=2) > 24).mean()
-        if diff > 0.005: bad.append(f'第{i}场景差异 {diff:.1%}')
-    shutil.rmtree(tmpd, ignore_errors=True)
-    if args.update_golden: return True, f'已用当前渲染刷新 {len(frames)} 张标准图'
+    try:
+        import numpy as np
+        from PIL import Image
+        for i, fr in enumerate(frames, 1):
+            out = os.path.join(tmpd, f'{i}.png')
+            run(['npx.cmd', 'remotion', 'still', 'Episode', out, '--frame=' + str(fr), '--props=src/data/episodes/_selftest_demo.json'], cwd=P)
+            g = os.path.join(GOLD, f'demo-{i:02d}.jpg')
+            if args.update_golden:
+                Image.open(out).convert('RGB').save(g, quality=92); continue
+            if not os.path.exists(g):
+                Image.open(out).convert('RGB').save(g, quality=92); bad.append(f'第{i}场景无标准图，已用当前帧建立'); continue
+            a = np.asarray(Image.open(out).convert('RGB'), dtype=np.int16); b = np.asarray(Image.open(g).convert('RGB'), dtype=np.int16)
+            if a.shape != b.shape: bad.append(f'第{i}场景尺寸变了 {a.shape} vs {b.shape}'); continue
+            diff = (np.abs(a - b).max(axis=2) > 24).mean()
+            if diff > 0.005: bad.append(f'第{i}场景差异 {diff:.1%}')
+    finally:
+        shutil.rmtree(tmpd, ignore_errors=True)
+        if os.path.exists(fixed): os.remove(fixed)
+    if args.update_golden: return True, f'已用当前渲染刷新 {len(frames)} 张标准图（固定第 120 帧）'
     return not bad, f'{len(frames)} 个场景与标准图一致' if not bad else '；'.join(bad)
 if args.visual or args.update_golden: check('7 视觉回归', t_visual)
 
