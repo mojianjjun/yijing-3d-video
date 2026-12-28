@@ -30,6 +30,17 @@
       }
     },
     {
+      "type": "hexagram",
+      "hexagram": 1,
+      "yao": 1,
+      "min": 7,
+      "voice": "最下面这一爻叫初九，爻辞是：潜龙勿用。",
+      "overlay": {
+        "tag": "爻辭",
+        "tagPos": "tr"
+      }
+    },
+    {
       "type": "morph",
       "from": 1,
       "to": 44,
@@ -46,13 +57,14 @@
     },
     {
       "type": "quote",
-      "hexagram": 44,
+      "hexagram": 1,
+      "yao": 6,
       "min": 4.5,
       "voice": "亢龙有悔，盈不可久也。",
       "overlay": {
         "title": "亢龍有悔",
         "subtitle": "盈不可久也",
-        "note": "《周易 · 乾 · 文言》",
+        "note": "《周易 · 乾 · 象傳》",
         "stamp": true
       }
     }

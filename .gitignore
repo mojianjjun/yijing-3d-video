@@ -12,3 +12,8 @@ Thumbs.db
 # 密钥
 .env
 .env.*
+# 可再生的中间产物
+season/cards/_raw/
+season/cards/_review/
+__pycache__/
+*.selftest.bak

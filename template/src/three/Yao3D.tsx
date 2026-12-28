@@ -66,10 +66,11 @@ export const Hexagram3D: React.FC<{
   sway?: number;
   len?: number;
   gapY?: number;
-}> = ({ specs, sway = 0, len = 3.4, gapY = 0.72 }) => {
+  zoom?: number; // 整体缩放，用来做缓慢推近，避免画面长时间静止
+}> = ({ specs, sway = 0, len = 3.4, gapY = 0.72, zoom = 1 }) => {
   const n = specs.length;
   return (
-    <group rotation={[0, sway, 0]}>
+    <group rotation={[0, sway, 0]} scale={[zoom, zoom, zoom]}>
       {specs.map((spec, k) => (
         <Yao3D
           key={k}

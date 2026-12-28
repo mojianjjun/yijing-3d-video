@@ -1,0 +1,8 @@
+{"id":"ep999","scenes":[
+ {"type":"quote","hexagram":44,"min":4,"voice":"亢龙有悔，盈不可久也。","overlay":{"title":"亢龍有悔","subtitle":"盈不可久也","note":"《周易 · 乾 · 象傳》"}},
+ {"type":"hexagram","hexagram":1,"min":5,"voice":"乾卦有6根阳爻，算命很灵。","overlay":{"title":"潜龙勿用","kicker":"第一卦"}},
+ {"type":"morph","from":1,"to":"乾","min":5,"voice":"乾卦变成乾卦。"},
+ {"type":"ruler","hexagram":5,"yao":9,"min":4,"voice":"需卦。"},
+ {"type":"commentary","hexagram":1,"yao":1,"min":4,"voice":"三家。","items":[]},
+ {"type":"story","hexagram":1,"yao":1,"min":4,"voice":"汉高祖。"}
+]}

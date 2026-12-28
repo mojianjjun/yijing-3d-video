@@ -1,102 +1,204 @@
 ---
 name: yijing-3d-video
-description: 易经/周易 3D 动效视频生成（Remotion + three.js）。用爻、卦、八卦盘、太极等 3D 几何组件，配宣纸古籍排版、竖排文字、朱砂印章和 edge-tts 配音，从一集 JSON 数据渲染出 1080×1920 竖屏 MP4。当用户说"做易经视频""周易视频""八卦 3D 视频""爻变动画""国学 3D 视频""用 Remotion 做易经""生成一集易经"时使用。
+description: 《周易》全书视频生成（Remotion + three.js）。一个技能贯穿整本：资料层（经传全文数据表、爻卡、资料库工具）→ 剧本层（JSON 剧本与校验）→ 组件层（三维爻卦、二维示意图、注疏卡、史例卡、小篆）→ 季控层（全书目录、进度台账、一致性校验）。从一集 JSON 渲染出 1080×1920 竖屏 MP4，配宣纸古籍排版、朱砂印章、逐句字幕和 edge-tts 配音。两条线：抖音逐爻 60 秒（386 集）和长视频精讲（91 集）。内置六十四卦卦辞、386 条爻辞、易传全文（彖象文言系辞说卦序卦杂卦，双库核对）、爻位关系、读音替身表、渲染前校验和成片检查。当用户说"做易经视频""周易视频""讲一爻""讲一卦""八卦 3D 视频""爻变动画""国学 3D 视频""建爻卡""易经全书""生成一集易经"时使用。
 metadata:
-  tags: yijing, 周易, 易经, remotion, three.js, video, 3d, 国学, 八卦
-  version: "1.0"
+  tags: yijing, 周易, 易经, remotion, three.js, video, 3d, 国学, 八卦, 爻辞, 易传, 爻卡
+  version: "2.0"
 ---
 
-# 易经 3D 视频（Remotion + three.js）
+# 易经全书视频（Remotion + three.js）
 
 一集 = 一份 JSON。爻与卦是几何组件，场景是组件的组合，时间轴由配音时长驱动。
-视觉上刻意区别于"TTS + 字幕 + 渐变背景"类视频（如 moshuo-video）：每一帧都是 three.js 实时渲染的 3D 画面。
+**剧本从爻卡上长出来，爻卡从资料库里长出来。** 没审过的卡不写剧本，没过检查的片不交付。
 
-## 适用
+一个技能、四层结构，按「你现在要做什么」找入口：
 
-- 易经/周易题材竖屏短视频（抖音、视频号、小红书）：六十四卦逐卦、爻变演示、八卦入门、金句
-- 需要卦象动画（生长、拆分、爻变、八卦盘旋转）的内容
-- 不适用：真人口播；AI 生成实拍画面可作为素材嵌入，但不是本技能的主体
+| 你要做的事 | 去哪一层 | 入口 |
+|---|---|---|
+| 补或重建经传数据表 | 1 资料层 | `tools/build_yizhuan.py` |
+| 给某一爻建卡 | 1 资料层 | `tools/build_cards.py` → [references/card-guide.md](references/card-guide.md) |
+| 爻卡交叉审、人工抽审 | 1 资料层 | `tools/review_cards.py` |
+| 改了任何脚本或组件之后 | 全部 | `tools/selftest.py` |
+| 生成发布文案（标题、简介、话题、署名） | 4 季控层 | `tools/make_publish.py` |
+| 核对剧本里的引文 | 1 资料层 | `E:\dsh\易经\资料库\工具\核对依据.py` |
+| 写一集剧本 | 2 剧本层 | [references/episode-schema.md](references/episode-schema.md) |
+| 渲染、出片、成片检查 | 3 组件层 | 下文「出片七步」 |
+| 看进度、做全季一致性校验 | 4 季控层 | `tools/season_check.py` → `season/PROGRESS.md` |
+| 加新画面组件 | 3 组件层 | [references/visual-style.md](references/visual-style.md) |
 
-## 工作流
+## 目录
 
-### 0. 前置检查（每个新项目一次）
+```
+yijing-3d-video/
+├─ SKILL.md                    本文件：路由
+├─ season/                     4 季控层
+│  ├─ config.json              全季配置：节奏、音色、字体、署名、六家注疏
+│  ├─ series.json              全书目录：1435 个单元 → 386 短视频集 + 91 长视频集，带进度
+│  ├─ cast.json                64 卦共用卦表：上下卦、错卦、综卦、六爻
+│  ├─ PROGRESS.md              进度台账（season_check.py 自动写）
+│  └─ cards/                   爻卡：HHH-K.json；_raw/ 是原始材料包
+├─ tools/                      1 资料层 + 4 季控层的脚本
+│  ├─ build_yizhuan.py         解析易传 → 数据表，双库核对
+│  ├─ build_series.py          生成全书目录与卦表
+│  ├─ build_cards.py           切出某爻的原始材料包（六家注疏 + 经传 + 爻位）
+│  ├─ verify_cards.py          爻卡机器验收：引文逐字回查、字段硬规则
+│  ├─ review_cards.py          交叉审调度：plan → apply → approve / rework
+│  ├─ make_publish.py          发布文案生成器
+│  ├─ season_check.py          全季一致性校验 + 进度回写 + 总联系表
+│  └─ selftest.py              一键自测（含视觉回归、字体检查）
+├─ data/                       核对报告与异文表（yizhuan-report.json、yizhuan-variants.md）
+├─ template/                   3 组件层 + 2 剧本层的工具（同步到工程）
+│  ├─ src/data/                hexagrams.ts（经）yizhuan.ts（传）relations.ts（爻位关系）trigrams.ts
+│  ├─ src/ui/ scenes/ three/   画面组件
+│  └─ scripts/                 validate.py tts.py check.py batch.ps1
+├─ references/                 规范：剧本字段、爻卡、交叉审提示词、内容、视觉、排错
+└─ tests/                      反向样例 + 视觉标准图（selftest.py 用）
+```
+
+资料库（2110 份、6558 万字）在技能之外：`E:\dsh\易经\资料库`，路径写在 `season/config.json` 的 `library`。
+
+## 全书范围
+
+| 部分 | 单元数 | 归到哪一集 |
+|---|---|---|
+| 经 · 卦辞 64、爻辞 386（含用九用六） | 450 | 短视频每爻 1 集，卦辞并入该卦初爻集 |
+| 传 · 彖传 64、大象 64、小象 386 | 514 | 彖、大象并入初爻集；小象随爻 |
+| 传 · 文言 9 段、系辞 252 句、说卦 63、序卦 95、杂卦 52 | 471 | 长视频线 |
+
+编号规则：短视频 `ep{卦序}{爻序两位}`（ep101 = 乾初九，ep100 = 乾用九）；长视频 `L{卦序三位}`，传专题 `LW` `LX1` `LX2` `LS` `LU` `LZ`。全集清单见 `season/series.json`。
+
+## 前置检查（每个新机器一次）
 
 ```bash
 node -v                                              # ≥ 20
 ffmpeg -version | head -1                            # ffmpeg 与 ffprobe 都要在 PATH
 python -c "import edge_tts; print('edge-tts ok')"    # 缺则 pip install edge-tts
+python -c "import opencc; print('opencc ok')"        # 建卡、解析易传要用：pip install opencc-python-reimplemented
 ```
 
-字体：Windows 自带 楷体（KaiTi）、Noto Serif SC、宋体 即可，缺 Noto 时自动回退宋体。
+字体：楷体（KaiTi）、Noto Serif SC；**片名和卦名用崇羲篆体**（`Chong Xi Small Seal`，安装包在 `E:\dsh\易经\字体\`，为当前用户安装即可）；读刻本语料的异体字要装花园明朝（HanaMinA + HanaMinB）。没装崇羲篆体会回退楷体，画面正常只是没有小篆。
 
-### 1. 初始化项目
+## 出片七步
+
+### 1. 建卡（每一爻第一次做时）
 
 ```bash
-bash "<技能目录>/scripts/scaffold.sh" <目标目录>
-cd <目标目录> && npm install
+python <技能>/tools/build_cards.py 3 1-6      # 屯卦六爻的原始材料包 → season/cards/_raw/
 ```
 
-已有 Remotion 项目：复制 `template/src`、`template/scripts`、`template/content` 过去即可。
+然后按 [references/card-guide.md](references/card-guide.md) 把材料包压成卡片 `season/cards/003-1.json`，三步放行：
 
-### 2. 写一集：`content/epNNN.json`
+1. **机器验收**：`python <技能>/tools/verify_cards.py` 逐条回查引文（必须逐字来自材料包）和字段硬规则，不过的退回重压。
+2. **独立 AI 交叉审**：`python <技能>/tools/review_cards.py plan` 生成提示词，派一个**没参与写卡**的子代理去审；审完 `review_cards.py apply` 回写，有严重问题的卡退回（`review_cards.py rework <卡号>` 生成重做提示词），通过的标 `ai-approved`。
+3. **人工抽审**：每卦抽 1 张（约 3 分钟），没问题就 `review_cards.py approve <卡号>`。
+
+**没通过交叉审的卡不写剧本**——`season_check.py` 会拦。
+
+### 2. 准备渲染工程（每个机器一次，之后一直复用）
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "<技能目录>/scripts/scaffold.ps1" -Project D:\yijing-video
+```
+
+工程已存在时只同步代码，不动你的 `content/`、配音、分镜和成片。技能升级后再跑一次。本机（192.168.22.187）的常驻工程是 `D:\yijing-video`。bash 环境用 `scripts/scaffold.sh <目标目录>`。
+
+### 3. 写一集：`content/epNNN.json`
 
 字段见 [references/episode-schema.md](references/episode-schema.md)。要点：
 
-- 4–6 个场景，每个场景一句口播（≤ 30 字），`min` 给足留白
-- 结构：`wheel` 或 `hexagram` 开场抓眼 → `hexagram`/`morph` 讲核心 → `quote` 金句收尾并盖章
-- 卦用卦序（1–64）或卦名引用，六十四卦数据在 `src/data/hexagrams.ts`（含繁体卦辞）
-- 屏显文字用繁体（古籍感），口播文案用简体
+- 4–7 个场景，每个场景一句口播（≤ 30 字）。**原则、边界、史例、注疏从该爻的卡片里取**，`basis` 写清来自哪家。
+- **逐爻（抖音 60 秒，当前主线）**：顶层 `"pace": "douyin"`，`hook`（断言，≤ 15 字）→ `hexagram` + `yao`（原文，可用 `voiceName` 换引文声部）→ `principle` × 2 → `boundary` → `outro`（金句 + 自动预告下一爻）。
+- **讲一卦、讲卦辞彖传（慢节奏）**：`trigrams`（上下卦分解）→ `hexagram`（卦辞）→ `ruler`（爻位标尺）/ `relations`（应、承、乘）/ `cuozong`（错综对照）→ `commentary`（多家注疏并列）/ `story`（史例卡）→ `quote` 收尾。
+- 讲某一爻就写 `yao`（1–6；乾、坤可写 0）：该爻自动高亮，爻题和爻辞自动从数据表带出，**不要手打经文**。
+- 屏显文字用繁体（含史例的人名），口播用简体。
+- 现成范例：`content/ep101.json`（逐爻）、`content/demo.json`（全部组件演示）。
 
-### 3. 配音 + 时间轴
+### 4. 校验 → 配音 → 时间轴
 
 ```bash
-python scripts/tts.py content/ep001.json
-# -> public/audio/ep001/01.mp3 …  +  src/data/episodes/ep001.json（含每场景 frames）
+python scripts/validate.py content/ep101.json     # 可单独跑；tts.py 也会自动先跑
+python scripts/tts.py content/ep101.json
+# -> public/audio/ep101/NN-<指纹>.mp3 + src/data/episodes/ep101.json（含每场景 frames）
 ```
 
-音色在 JSON 的 `voice` 字段改（默认 `zh-CN-YunjianNeural`，`rate` 默认 `-8%`）。已有 mp3 会复用，`--force` 重生成。
+- 有 ERROR 就不会配音。校验项：卦和爻是否存在、爻变前后是否同一卦、口播字数、阿拉伯数字、屏显简体字、引文出处与背景卦是否一致、新场景的必填项、合规红线词。
+- 配音文件名带「文案 + 音色 + 语速」指纹：改了字自动重配，没改的复用。合成成功才落盘，不留半截文件。
+- 音色健康检查：`python scripts/tts.py content/ep101.json --check`（或 `--voice zh-CN-xxx`），一分钟知道某个音色是否还在。主音色连续失败会**告警**后落到备用男声，并把回退写进分镜的 `voiceFallback`，不会悄悄换；主音色恢复后重跑自动换回。
+- 音色：旁白默认 `zh-CN-YunjianNeural`；**引文声部**在场景里写 `"voiceName": "zh-CN-YunyangNeural"`（原来的 Yunye 已被微软下线，会连续失败）。语速跟 `pace` 走：`classic` 为 `-8%`，`douyin` 为 `+10%`。
+- 多音、生僻字读音内置表已覆盖（否→痞、屯→谆、观→灌、姤→构、夬→怪、爻→摇……），本集要补的在顶层写 `pronounce`。
 
-### 4. 预览与渲染
+### 5. 预览与渲染
 
 ```bash
-npx remotion still Episode out/f.png --frame=120 --props=src/data/episodes/ep001.json   # 先出静帧
+npx remotion still Episode out/f.png --frame=120 --props=src/data/episodes/ep101.json   # 先出静帧
 npx remotion studio                                                                      # 实时调
-npx remotion render Episode out/ep001.mp4 --props=src/data/episodes/ep001.json          # 约 3 分钟 / 32 秒
+npx remotion render Episode out/ep101.mp4 --props=src/data/episodes/ep101.json          # 约 2 分钟
 ```
 
-批量渲染：`powershell -ExecutionPolicy Bypass -File scripts/batch.ps1`
+`--props` 必须指向 `src/data/episodes/` 下由 tts.py 生成的文件，不是 `content/`。批量：`scripts/batch.ps1`。
 
-### 5. 交付前检查
+### 6. 成片检查（不过不交付）
 
-- 每个场景抽 1 帧：3D 内容、文字位置、印章是否正确
-- `ffprobe` 时长 = 各场景 `frames` 之和 ÷ 30
-- 听一遍配音是否被截断（`frames` 必须 ≥ lead + 配音时长 + 留白，tts.py 已保证）
+```bash
+python scripts/check.py out/ep101.mp4
+```
+
+自动核对：时长 = 分镜帧数之和、分辨率、有音轨、最长静止画面 ≤ 2 秒；生成 `out/<id>.sheet.jpg` 联系表。渲完先看联系表，再抽听含多音字的那几句。
+
+### 7. 全季一致性校验（每出一集）
+
+```bash
+python <技能>/tools/season_check.py D:\yijing-video              # 校验 + 回写进度
+python <技能>/tools/season_check.py D:\yijing-video --sheet 10   # 另出总联系表
+```
+
+按 `season/config.json` 核对每条逐爻集：节奏、音色、卦爻与目录一致、钩子开场预告收尾、原则和边界有依据、时长上限、**爻卡已通过交叉审**、发布文案带署名。进度写进 `season/PROGRESS.md`。
+
+出片后生成发布文案：`python <技能>/tools/make_publish.py ep101`（或 `--all` 给所有已出片的集），文案带小篆署名。
+
+改过任何脚本或组件后跑 `python <技能>/tools/selftest.py`（约 1 分钟；加 `--visual` 多做视觉回归，约 2 分钟），全绿才算改完。
+
+建卡之前凭记忆写的旧剧本登记在 `config.json` 的 `legacy_scripts`，台账里标「旧稿」，不算合格剧本，不要发布。
+
+## 组件一览（3 组件层）
+
+| 类 | 组件 | 场景类型 |
+|---|---|---|
+| 画面（三维） | 卦象生长、爻高亮、爻变、八卦盘 | `hexagram` `morph` `wheel` |
+| 画面（二维示意图） | 上下卦分解、爻位标尺、爻关系线、错综对照 | `trigrams` `ruler` `relations` `cuozong` |
+| 文字 | 经文竖排卡、爻题爻辞自动带出、金句印章、边界卡、预告卡、注疏对照卡、史例卡 | `quote` `text` `hook` `principle` `boundary` `outro` `commentary` `story` |
+| 音频 | 旁白声部、引文声部、读音表 | `voice` `voiceName` `pronounce` |
+| 小篆 | 片名、卦名、爻变卦名 | 自动 |
+
+二维示意图共用 `src/ui/YaoDiagram.tsx`，爻间距、颜色、位置全季统一。爻位关系（当位、中、应、承乘、错综、变爻）在 `src/data/relations.ts`，全是纯函数，与建卡脚本同一套规则。
 
 ## 必须遵守的 Remotion / three.js 规则
 
 - 所有 3D 动画只能由 `useCurrentFrame()` 驱动，**禁止 `useFrame`**，否则渲染闪烁
-- `<ThreeCanvas>` 内的 `<Sequence>` 必须 `layout="none"`
-- 整集只用一个 `ThreeCanvas`，场景切换靠 Sequence；相机按场景在 `CameraDirector` 里切换
+- `<ThreeCanvas>` 内的 `<Sequence>` 必须 `layout="none"`；整集只用一个 `ThreeCanvas`
 - `gl={{ alpha: true, toneMapping: THREE.NoToneMapping }}`：透明底让宣纸透出，无色调映射保金色
 - 场景边界用 `PaperFlash` 闪白遮住 3D 内容切换
-- 字幕、BGM、AI 配图、音效等需求：先加载 `remotion-best-practices` 技能再动手
+- 卦象缓慢推近有上限（基础 0.95、最多 1.085 倍），否则顶部的爻会顶进角落标签
+- 二维示意图的呼吸缩放封顶 1.04 再叠加轻微摆动：不越界，也不静止
 
-## 视觉规范（摘要）
+## 文字与内容规范
 
-宣纸 `#F3EBD8` · 墨 `#1C1A17` · 朱砂 `#B23A2E` · 金 `#D6A84A` · 墨漆 `#2B2521`；标题楷体，正文 Noto Serif SC；竖排 `writing-mode: vertical-rl`；3D 画布上移 380px，文字从 1070px 起；单段动效 20–40 帧，缓入缓出。详见 [references/visual-style.md](references/visual-style.md)。
-
-## 内容规范
-
-- 定位"传统文化解读"，不做占卜算命、改运化解（平台限流红线）
-- 引用原文标出处，如《周易 · 乾 · 文言》；现代译注有版权，不整段照搬
-- 卦辞爻辞用 `src/data/hexagrams.ts` 里的繁体公版文本
+- **经文只用数据表里的**：`hexagrams.ts` 收 64 卦辞 + 384 爻辞 + 用九用六；`yizhuan.ts` 收易传全文（由 `tools/build_yizhuan.py` 从殆知阁解析、与 Kanseki 刻本逐句核对，97.8% 命中，异文表在 `data/yizhuan-variants.md`）。体例统一：`无咎` 用「无」、`于` 不用「於」、`凶` 不用「兇」、`為` 不用「爲」。
+- 引用出处写清到卦和篇，如《周易 · 乾 · 象傳》。
+- 现代译注有版权，不整段照搬；国学梦只取观点。
+- 每句解读写 `basis`；定位「传统文化解读」，不做占卜算命、改运化解（校验脚本会拦这些词，国学梦的运势财运婚姻页在建卡时已排除）。
+- **发布时每条视频的简介末尾加一行**：`篆书字体：崇羲篆体（王心怡、季旭昇，CC BY-ND 3.0 TW）`。字体授权要求，不可省略；不要改动它的字形。
+- 详细规范见 [references/content-guide.md](references/content-guide.md)。
 
 ## 排错
 
-见 [references/troubleshooting.md](references/troubleshooting.md)：edge-tts NoAudioReceived、WebGL 失败、字体缺失、音频 404、渲染慢。
+见 [references/troubleshooting.md](references/troubleshooting.md)：edge-tts 失败与音色下线、WebGL 失败、字体缺失、示意图越界、标签被压、校验报错怎么改。
 
-## 扩展
+## 方向与状态
 
-- 新场景类型：`src/types.ts` 加类型 → `src/scenes/Scene3D.tsx` 的 `Scene3D` 加分派 → 需要新机位就加到 `src/three/rig.tsx`
-- 横屏：`src/theme.ts` 改 `W/H` 与 `CANVAS_SHIFT`，`Overlay.tsx` 里的 `top` 值按比例调
-- AI 配图：在 `quote`/`text` 场景加 `<Img>` / `<OffthreadVideo>`（见 remotion-best-practices 的 images / videos 规则）
+- **配音引擎：edge-tts**（2026-12-28 拍板）。评估过本地模型 Kokoro-82M-v1.1-zh（Apache-2.0、离线、合成约为实时 1.5 倍、中文 100 个编号音色），结论是「更稳但不更好」：其中文训练数据少，声音感染力是弱项，而这是新号最要紧的。两个触发点要重新评估：① edge-tts 的音色再次被下线或接口连续不可用；② 账号准备开通变现——edge-tts 是非官方接口，微软条款不允许商业使用，届时换本地引擎或明确可商用的付费接口。已出的片不受影响：每句配音按「文案 + 音色 + 语速」指纹存在本地。评估记录见 `E:\dsh\易经\配音对比-Edge与Kokoro.md`。
+- 声音克隆暂不做。
+
+- 主线：抖音逐爻 386 集；长视频精讲线（74 集 + 传专题）复用同一批爻卡，待短视频线跑顺后从乾卦起周更。
+- 现状（2026-12-28）：第 0 期「打地基」完成；乾坤 12 爻爻卡试点已建，待审；首批 10 条成片已出（用的是建卡前的剧本，试点审完后用卡片重写对比）。
+- 横屏版、封面、与发布技能的对接：暂不做。

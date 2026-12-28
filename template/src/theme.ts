@@ -12,6 +12,10 @@ export const C = {
 // 只用系统/开源字体：楷体（标题）、Noto Serif SC / 宋体（正文）
 export const FONT_TITLE = '"KaiTi", "楷体", "STKaiti", "Noto Serif SC", "SimSun", serif';
 export const FONT_BODY = '"Noto Serif SC", "SimSun", "KaiTi", serif';
+// 崇羲篆体：只用于片名和卦名。CC BY-ND 3.0 台灣（可商用，须署名，不得改作），发布时须带上下面这行署名。
+// 本机未安装时回退楷体，画面不会出方框。
+export const FONT_SEAL = '"Chong Xi Small Seal", "KaiTi", "楷体", "STKaiti", "Noto Serif SC", "SimSun", serif';
+export const FONT_ATTRIBUTION = '篆书字体：崇羲篆体（王心怡、季旭昇，CC BY-ND 3.0 TW）';
 
 // 宣纸颗粒：SVG 噪点，偏棕、低透明度
 export const NOISE =
