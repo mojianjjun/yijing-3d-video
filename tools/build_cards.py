@@ -13,6 +13,7 @@
 import argparse, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
+ROOT_DIR = ROOT
 SEASON = os.path.join(ROOT, 'season')
 config = json.load(open(os.path.join(SEASON, 'config.json'), encoding='utf-8'))
 LIB = config['library']
@@ -27,7 +28,7 @@ def mark_zhengyi(text):
 
 
 sys.path.insert(0, HERE)
-from yjlib import t2s, strip, VARIANT, PUNCT   # 归一化规则只此一份（与 verify_cards 共用）
+from yjlib import t2s, strip, VARIANT, VARIANT_ID, PUNCT   # 归一化规则只此一份（与 verify_cards 共用）
 
 # —— 全书数据（从 series.json 取，它是数据表的镜像）——
 series = json.load(open(os.path.join(SEASON, 'series.json'), encoding='utf-8'))
@@ -51,7 +52,7 @@ def book_text(b):
         try:
             import pickle
             c = pickle.load(open(cache, 'rb'))
-            if c.get('mtime') == mtime and c.get('n') == len(raw):
+            if c.get('mtime') == mtime and c.get('n') == len(raw) and c.get('variant') == VARIANT_ID:
                 _text[b] = (raw, c['flat'], c['posmap']); return _text[b]
         except Exception:
             pass                                   # 缓存坏了就当没有，重算
@@ -63,7 +64,7 @@ def book_text(b):
             flat.append(c); posmap.append(i)
     import pickle
     _text[b] = (raw, ''.join(flat), posmap)
-    pickle.dump({'mtime': mtime, 'n': len(raw), 'flat': _text[b][1], 'posmap': posmap}, open(cache, 'wb'))
+    pickle.dump({'mtime': mtime, 'n': len(raw), 'variant': VARIANT_ID, 'flat': _text[b][1], 'posmap': posmap}, open(cache, 'wb'))
     return _text[b]
 
 def key_of(n, k):
@@ -186,3 +187,23 @@ for n in hexes:
         miss = [e['book'] for e in rc['excerpts'] if not e['found']]
         print(f"{rc['id']} {rc['hex_name']}·{rc['yao_name']:<4} 六家命中 {f}/6{'  缺：' + '、'.join(miss) if miss else ''}  国学梦故事 {'有' if rc['modern']['story'] else '无'}")
 print(f'\n原始材料包 {len([f for f in os.listdir(outdir) if f.endswith(".json")])} 个，写入 {outdir}；六家定位命中 {found}/{tot}')
+# 定位报告：各书命中数、每爻可用家数分布、不足四家需人工找书的爻。selftest 与文档引用它，每次运行自动刷新
+import collections, datetime
+bybook = collections.Counter(); total = collections.Counter(); per = {}; few = []
+for f in sorted(os.listdir(outdir)):
+    if not f.endswith('.json'): continue
+    d = json.load(open(os.path.join(outdir, f), encoding='utf-8')); n = 0
+    for e in d['excerpts']:
+        total[e['book']] += 1
+        if e.get('found'): bybook[e['book']] += 1; n += 1
+    per[d['id']] = n
+    if n < 4: few.append({'id': d['id'], 'name': d['hex_name'] + '·' + d['yao_name'], 'books': n, 'yao_text': d['jing']['yao']})
+rep = {'generated': datetime.date.today().isoformat(),
+       'rule': '爻条目前后 12000 字内须有本卦更早、更晚的爻为证；用九用六可按「本义用九」小标题回退',
+       'by_book': {b: {'found': bybook[b], 'total': total[b]} for b in total},
+       'total_found': sum(bybook.values()), 'total': sum(total.values()),
+       'per_yao': dict(sorted(collections.Counter(per.values()).items(), reverse=True)), 'few': few,
+       'note': '缺失多为电子版的异体字、缺条、重复录入（如折中缺乾九五、说卦重复一句）；长尾问题，不值得逐个追。不足四家的爻建卡时人工翻书补。'}
+os.makedirs(os.path.join(ROOT_DIR, 'data'), exist_ok=True)
+json.dump(rep, open(os.path.join(ROOT_DIR, 'data', 'locate-report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+print(f'定位报告已刷新：data/locate-report.json（不足四家的爻 {len(few)} 个）')

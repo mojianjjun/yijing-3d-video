@@ -3,7 +3,7 @@ import { AbsoluteFill, Sequence, staticFile } from 'remotion';
 import { Audio } from '@remotion/media';
 import { ThreeCanvas } from '@remotion/three';
 import * as THREE from 'three';
-import { C, CANVAS_SHIFT, FPS, H, W } from './theme';
+import { C, FPS, H, LAYOUT, W } from './theme';
 import { hasYao, type EpisodeData } from './types';
 import { CameraDirector, Lights } from './three/rig';
 import { Scene3D, cameraFor } from './scenes/Scene3D';
@@ -21,7 +21,8 @@ export const Episode: React.FC<EpisodeData> = (ep) => {
   const subtitles = ep.subtitles ?? true;
   // 节奏预设：douyin 字号放大 1.3 倍，场景切换不闪白（抖音没有耐心看转场）
   const douyin = ep.pace === 'douyin';
-  const scale = douyin ? 1.3 : 1;
+  const scale = douyin ? 1.2 : 1;
+  const L = LAYOUT[douyin ? 'douyin' : 'classic'];
   const F = ep.scenes.map((s) => s.frames);
   const STARTS = F.map((_, i) => F.slice(0, i).reduce((a, b) => a + b, 0));
   const sceneAt = (frame: number) => {
@@ -35,7 +36,7 @@ export const Episode: React.FC<EpisodeData> = (ep) => {
       <Paper />
 
       {/* 3D 层：整集共用一个 ThreeCanvas，场景用 Sequence(layout="none") 切换 */}
-      <div style={{ position: 'absolute', left: 0, top: CANVAS_SHIFT, width: W, height: H }}>
+      <div style={{ position: 'absolute', left: L.canvasLeft, top: L.canvasTop, width: W, height: H, transform: `scale(${L.canvasScale})`, transformOrigin: '50% 0' }}>
         <ThreeCanvas
           width={W}
           height={H}
@@ -67,13 +68,13 @@ export const Episode: React.FC<EpisodeData> = (ep) => {
       )}
 
       {/* 边框 + 落款 */}
-      <Frame />
+      <Frame sealStyle={L.frameSeal} />
 
       {/* 文字层：写了 overlay，或指定了爻（爻题、爻辞自动带出）才渲染 */}
       {ep.scenes.map((s, i) =>
         s.overlay || hasYao(s) ? (
           <Sequence key={i} from={STARTS[i]} durationInFrames={F[i]}>
-            <OverlayView overlay={s.overlay ?? {}} scene={s} scale={scale} />
+            <OverlayView overlay={s.overlay ?? {}} scene={s} scale={scale} L={L} />
           </Sequence>
         ) : null,
       )}
@@ -92,7 +93,7 @@ export const Episode: React.FC<EpisodeData> = (ep) => {
         ep.scenes.map((s, i) =>
           s.voice && s.voiceFile && s.voiceDur ? (
             <Sequence key={`cap-${i}`} from={STARTS[i] + lead} durationInFrames={Math.max(1, Math.round(s.voiceDur * FPS))}>
-              <Caption text={s.voice} durationInFrames={Math.max(1, Math.round(s.voiceDur * FPS))} />
+              <Caption text={s.voice} durationInFrames={Math.max(1, Math.round(s.voiceDur * FPS))} top={L.captionTop} shift={L.contentShift} />
             </Sequence>
           ) : null,
         )}

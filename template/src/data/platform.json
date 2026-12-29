@@ -1,0 +1,13 @@
+{
+  "_说明": "各平台的界面遮挡区（像素，按 1080×1920）。渲染层的版式和成片检查都从这里读，平台规则变了只改这里。数值来自 2026-12 的两份第三方参考（verticalcheck.com 的基线估计、cutmaker.app 的保守参考），都不是官方公布值，发布前应在真机预览里复核。",
+  "douyin": {
+    "safe": { "top": 220, "bottom": 480, "left": 60, "right": 150 },
+    "coveredBy": { "top": "搜索、直播、推荐切换", "bottom": "账号名、文案、话题、音乐", "right": "头像、点赞、评论、收藏、分享、音乐盘", "left": "无" },
+    "source": ["https://verticalcheck.com/zh-cn/douyin-safe-zone-checker/", "https://cutmaker.app/tw/learn/douyin-size"],
+    "captionBand": { "top": 1350, "bottom": 1440 }
+  },
+  "classic": {
+    "_说明": "慢节奏长视频（B 站、视频号），播放器不叠加界面，只留边距",
+    "safe": { "top": 100, "bottom": 100, "left": 40, "right": 40 }
+  }
+}

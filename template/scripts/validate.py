@@ -47,11 +47,7 @@ SIMPLIFIED_ONLY = set(
 BANNED = ["算命", "占卜", "改运", "转运", "化解", "消灾", "开光", "求签", "看相", "风水布局", "彩票"]
 # 这些字的读法取决于上下文或很生僻，口播用到时提醒作者成片后听一遍。
 # 读法固定的（爻、姤、夬、遯、睽、蹇、噬嗑、彖等）已内置在 tts.py，不在这里重复提醒。
-RISKY = ["否", "观", "剥", "贲", "巽", "遁",
-         "柅", "羸", "褫", "鞶", "鬯", "眚", "曳", "劓", "刖", "茀", "袽", "禴", "夤", "盱", "撝", "戔",
-         "刲", "耋", "嗃", "筮", "咥", "跛", "眇", "愬", "颙", "盥", "屦", "胏", "皤", "鼫", "拯",
-         "藟", "雉", "餗", "渥", "铉", "躋", "矍", "腓", "衎", "桷", "愆", "袂", "蔀", "沬", "闃", "妣",
-         "戕", "汔", "繘", "祇", "祗"]
+from pronounce_data import MULTI_READING, spoken_text   # 与配音脚本共用同一张读音表
 
 
 # ---------- 数据表 ----------
@@ -229,9 +225,17 @@ def check_episode(ep: dict, filename: str = "") -> tuple[list[str], list[str]]:
                 if w in voice:
                     errors.append(where(i, f"口播含合规红线词「{w}」"))
             pr = {**ep_pron, **(s.get("pronounce") or {})}
-            risky = sorted({ch for ch in RISKY if ch in voice and ch not in pr})
+            # 场景时长比口播长太多，成片会出现大段无声（抖音观众会划走）。口播时长按每秒 6 字估
+            cps = 5.0 if ep.get('pace', 'classic') == 'classic' else 6.0          # 抖音节奏语速 +10%，短句更快
+            max_dead = 5.5 if ep.get('pace', 'classic') == 'classic' else 3.0     # 慢节奏长视频给画面留时间，抖音不行
+            est = len(re.sub(r'[^\u4e00-\u9fffA-Za-z0-9]', '', voice)) / cps + 0.3
+            # 阈值随节奏：抖音 3 秒（与成片检查对齐），慢节奏 5.5 秒
+            if s.get('min', 3) > est + max_dead:
+                warns.append(where(i, f"场景时长 {s.get('min')} 秒，口播约 {est:.1f} 秒，成片会有约 {s.get('min') - est:.1f} 秒无声；把该场的 min 改到口播时长加 1 秒左右"))
+            # 先按配音同样的方式替换，再在「实际送进引擎的文本」里找多音字；表里已覆盖的不会误报
+            risky = sorted({ch for ch in spoken_text(voice, pr) if ch in MULTI_READING})
             if risky:
-                warns.append(where(i, f"口播含多音或生僻字 {''.join(risky)}，读音表已覆盖常见读法，成片后请听一遍"))
+                warns.append(where(i, f"口播含多音或生僻字 {''.join(risky)}，读音表没有覆盖这个字，确认读法后写进 pronounce"))
             for src in (s.get("pronounce") or {}):
                 if src not in voice:
                     warns.append(where(i, f"pronounce 里的「{src}」在本句口播中没有出现"))

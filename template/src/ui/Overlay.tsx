@@ -1,6 +1,6 @@
 import React from 'react';
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
-import { C, FONT_BODY, FONT_SEAL, FONT_TITLE } from '../theme';
+import { C, FONT_BODY, FONT_SEAL, FONT_TITLE, LAYOUT, type Layout } from '../theme';
 import { getHexagram, getYao, HEXAGRAMS, yaoName } from '../data/hexagrams';
 import { hasYao, type Overlay as OverlaySpec, type Scene, type TagPos } from '../types';
 import { CLAMP, Seal, useRise, VText } from './Paper';
@@ -20,7 +20,7 @@ const nextYao = (hexNum: number, yao: number) => {
 
 // 文字层：所有场景共用一套版式，由 overlay 字段驱动。
 // scale 是节奏预设的字号倍率（douyin 为 1.3）
-export const OverlayView: React.FC<{ overlay: OverlaySpec; scene: Scene; scale?: number }> = ({ overlay, scene, scale = 1 }) => {
+export const OverlayView: React.FC<{ overlay: OverlaySpec; scene: Scene; scale?: number; L?: Layout }> = ({ overlay, scene, scale = 1, L = LAYOUT.classic }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const isQuote = scene.type === 'quote';
@@ -58,7 +58,7 @@ export const OverlayView: React.FC<{ overlay: OverlaySpec; scene: Scene; scale?:
   // 横排标题必须单行：先按节奏放大，再按字数封顶到 850px 宽（留出两侧边框）
   const titleSize = vertical || !title
     ? S(overlay.titleSize ?? defaultTitle)
-    : Math.min(S(overlay.titleSize ?? defaultTitle), Math.floor(850 / title.length));
+    : Math.min(S(overlay.titleSize ?? defaultTitle), Math.floor(L.titleMax / title.length));
   // 小篆只用在片名（竖排）和卦名上；爻辞、钩子、边界卡等一律楷体，保证可读
   const sealTitle = Boolean(title) && (vertical || HEXAGRAMS.some((h) => h.name === title));
   const titleFont = sealTitle ? FONT_SEAL : FONT_TITLE;
@@ -72,23 +72,47 @@ export const OverlayView: React.FC<{ overlay: OverlaySpec; scene: Scene; scale?:
     next = { label: `下一爻 · ${nh.name} ${yaoName(nh, n.yao)}`, text: getYao(nh, n.yao).text };
   }
 
+  const blockTop = isBoundary ? L.boundaryTop : isQuote || isOutro || vertical || isHook || isStory || isCommentary ? L.textTop : L.textTopAlt;
+  // 文字块高度估算（与下面各元素的字号、间距同一套数字）
+  const lh = (n: number, k = 1.2) => n * k;
+  let est = blockTop;
+  if (isBoundary) {
+    est += 44 * 2 + lh(S(36)) + 22 + (title ? Math.min(S(84), Math.floor(740 / title.length)) * 1.25 : 0) + (overlay.note ? lh(S(42), 1.5) + 20 : 0);
+  } else {
+    if (kicker) est += lh(S(34)) + 6;
+    if (title && vertical) est += lh(titleSize, 1.1) * title.length + 26 + 2 + 22;
+    else if (title) est += lh(titleSize, 1.15);
+    if (overlay.subtitle && !vertical) est += lh(S(isQuote || isOutro ? 78 : 64)) + (isQuote || isOutro ? 14 : 4);
+    if (note) est += lh(S(vertical ? 42 : isQuote || isOutro ? 34 : 40), 1.5) + (vertical ? 22 : isQuote || isOutro ? 26 : 18);
+    if (isCommentary) est += 26 + scene.items.length * (lh(S(40), 1.45) + 10);
+    if (isMorph) est += lh(S(110)) + 22 + lh(S(46)) + 10;
+    if (next) est += L.nextGap + 16 * 2 + lh(S(34)) + 8 + lh(S(Math.min(60, Math.floor(L.nextMax / next.text.length))));
+  }
+  const room = L.captionTop - 24 - blockTop;
+  const fit = est - blockTop > room && est > blockTop ? Math.max(0.78, room / (est - blockTop)) : 1;
+
   const body = (
     <>
+      {/* 盖章动画的印章：固定在版式指定的页面位置，不与标题同处一个容器，免得压字 */}
+      {overlay.stamp && !isOutro && <Seal text="易經" size={96} style={{ position: 'absolute', ...L.stampSeal }} stamp={stamp} />}
       {tag && (
         <VText
           text={tag}
           size={S(34)}
           color={isMorph || isBoundary ? C.cinnabar : C.goldDark}
           spacing={10}
-          style={{ position: 'absolute', ...TAG_POS[overlay.tagPos ?? 'tr'], ...rTag }}
+          style={{ position: 'absolute', ...(overlay.tagPos === 'tl' ? L.tag.tl : L.tag.tr), ...rTag }}
         />
       )}
       <div
         style={{
           position: 'absolute',
-          left: 0,
-          right: 0,
-          top: isQuote || isOutro || vertical || isHook ? 1070 : 1100,
+          left: L.contentShift,          // 安全区左右不对称，内容列中心对到安全区中心
+          right: -L.contentShift,
+          top: blockTop,
+          // 文字块估算底边会撞进字幕带时，整体等比缩小（最小 0.78），保证注释不被字幕盖住
+          transform: fit < 1 ? `scale(${fit})` : undefined,
+          transformOrigin: '50% 0',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -203,19 +227,19 @@ export const OverlayView: React.FC<{ overlay: OverlaySpec; scene: Scene; scale?:
             )}
           </>
         )}
-        {overlay.stamp && !isOutro && <Seal text="易經" size={96} style={{ right: 230, top: 330 }} stamp={stamp} />}
         {next && (
           <div
             style={{
               opacity: interpolate(frame, [70, 90], [0, 1], CLAMP),
-              marginTop: 44,
+              marginTop: L.nextGap,
               display: 'flex',
               alignItems: 'center',
+              justifyContent: 'center',
               gap: 34,
             }}
           >
-            {/* 印章与预告框同一行：印章在左，框在右，互不遮挡 */}
-            <Seal text="易經" size={96} stamp={stamp} style={{ position: 'relative' }} />
+            {/* 印章与预告框同一行：印章在左，框在右，互不遮挡（抖音版空间紧，不放印章） */}
+            {L.nextSeal && <Seal text="易經" size={96} stamp={stamp} style={{ position: 'relative' }} />}
             <div
               style={{
                 padding: '16px 34px',
@@ -228,7 +252,7 @@ export const OverlayView: React.FC<{ overlay: OverlaySpec; scene: Scene; scale?:
               }}
             >
               <div style={{ fontFamily: FONT_BODY, fontSize: S(34), color: C.goldDark, letterSpacing: 8 }}>{next.label}</div>
-              <div style={{ fontFamily: FONT_TITLE, fontSize: S(Math.min(60, Math.floor(620 / next.text.length))), color: C.ink, letterSpacing: 6, marginTop: 8, whiteSpace: 'nowrap' }}>
+              <div style={{ fontFamily: FONT_TITLE, fontSize: S(Math.min(60, Math.floor(L.nextMax / next.text.length))), color: C.ink, letterSpacing: 6, marginTop: 8, whiteSpace: 'nowrap' }}>
                 {next.text}
               </div>
             </div>

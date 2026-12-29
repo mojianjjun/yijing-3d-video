@@ -45,36 +45,7 @@ PACE = {
     "douyin": {"rate": "+10%", "lead": 10, "tail": 0.6},
 }
 
-# 内置读音替身：只收易经语境下读法固定、且语音引擎常读错的词。
-# 左边匹配口播原文（简体），右边只送进配音引擎；字幕始终显示原字。
-# 卦名里的多音字都带上下文（如「否卦」「观卦」），避免误伤「是否」「观察」这类常用词。
-BUILTIN_PRONOUNCE: list[tuple[str, str]] = [
-    # —— 卦名 ——
-    (r"否卦", "痞卦"), (r"天地否", "天地痞"), (r"否之匪人", "痞之匪人"), (r"大人否", "大人痞"),
-    (r"休否", "休痞"), (r"倾否", "倾痞"), (r"先否后喜", "先痞后喜"), (r"否臧", "痞臧"),
-    (r"屯(?![兵垦驻粮子积])", "谆"),  # 卦名读 zhūn；只放过屯兵、屯垦、屯驻、屯粮、屯子、屯积
-    (r"观卦", "灌卦"), (r"风地观", "风地灌"), (r"童观", "童灌"), (r"窥观", "窥灌"),
-    (r"观我生", "灌我生"), (r"观其生", "灌其生"), (r"观国之光", "灌国之光"), (r"观颐", "灌颐"),
-    (r"剥卦", "波卦"), (r"山地剥", "山地波"), (r"剥床", "波床"), (r"剥之", "波之"), (r"剥庐", "波庐"),
-    (r"解卦", "谢卦"), (r"雷水解", "雷水谢"),
-    (r"贲卦", "毕卦"), (r"贲其", "毕其"), (r"白贲", "白毕"),
-    (r"巽卦", "训卦"), (r"巽为风", "训为风"),
-    (r"姤", "构"), (r"夬", "怪"), (r"遯", "盾"), (r"遁卦", "盾卦"), (r"睽", "奎"), (r"蹇", "简"),
-    (r"噬嗑", "是克"), (r"彖", "团"),
-    # —— 经文里的字 ——
-    (r"爻", "摇"),
-    (r"柅", "你"), (r"羸", "雷"), (r"臲卼", "聂误"), (r"褫", "尺"), (r"鞶带", "盘带"),
-    (r"虩虩", "细细"), (r"匕鬯", "匕唱"), (r"眚", "省"), (r"曳", "夜"), (r"劓", "意"), (r"刖", "越"),
-    (r"茀", "弗"), (r"袽", "如"), (r"禴", "越"), (r"夤", "银"), (r"盱", "虚"), (r"撝", "挥"),
-    (r"戔戔", "间间"), (r"刲", "亏"), (r"耋", "叠"), (r"嗃嗃", "赫赫"), (r"邅", "沾"), (r"筮", "是"),
-    (r"咥", "叠"), (r"跛", "簸"), (r"眇", "秒"), (r"愬", "素"), (r"颙", "庸"), (r"盥", "贯"),
-    (r"屦", "句"), (r"胏", "子"), (r"皤", "婆"), (r"鼫鼠", "石鼠"), (r"拯", "整"), (r"葛藟", "葛垒"),
-    (r"雉膏", "志膏"), (r"餗", "速"), (r"渥", "握"), (r"铉", "炫"), (r"躋", "挤"), (r"矍矍", "决决"),
-    (r"艮其腓", "艮其肥"), (r"咸其腓", "咸其肥"), (r"衎衎", "看看"), (r"桷", "决"), (r"愆期", "迁期"),
-    (r"袂", "妹"), (r"蔀", "部"), (r"沬", "昧"), (r"闃", "去"), (r"妣", "比"), (r"戕", "枪"),
-    (r"汔", "迄"), (r"繘", "橘"), (r"祇悔", "其悔"), (r"祗既平", "之既平"), (r"摧如", "催如"),
-    (r"鼫", "石"), (r"蹢躅", "直竹"), (r"次且", "资居"), (r"圉", "语"), (r"臲", "聂"), (r"卼", "误"),
-]
+from pronounce_data import BUILTIN_PRONOUNCE, spoken_text   # 读音表与校验脚本共用一份
 
 
 def duration_of(path: str) -> float:
@@ -85,25 +56,23 @@ def duration_of(path: str) -> float:
     return float(out.decode().strip())
 
 
-def spoken_text(text: str, custom: dict | None = None) -> str:
-    """口播原文 -> 只给配音引擎读的文本。先过内置表，再过本集自定义表。"""
-    out = text
-    for pat, rep in BUILTIN_PRONOUNCE:
-        out = re.sub(pat, rep, out)
-    for src, rep in (custom or {}).items():
-        out = out.replace(src, rep)
-    return out
-
-
 async def synth(text: str, voice: str, rate: str, out: str) -> None:
-    """合成到临时文件，成功后才改名落盘。失败不留半截文件，否则下次会被当成缓存复用。"""
+    """合成到临时文件，剪掉头尾静音，成功后才改名落盘。失败不留半截文件，否则下次会被当成缓存复用。
+    edge-tts 的输出自带约 0.2 秒头静音和 0.5 秒尾静音，短句（四字爻辞）里占比很大：每场留白都比设计的长，
+    字幕和出声错位。这里只保留 50 毫秒头、120 毫秒尾，读后的留白由 tail 参数统一控制。"""
     part = out + ".part"
     for attempt in range(1, 6):
         try:
             await edge_tts.Communicate(text, voice, rate=rate).save(part)
             if os.path.getsize(part) < 200:
                 raise RuntimeError("audio too short")
-            os.replace(part, out)
+            trimmed = part + ".trim.mp3"
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", part, "-af",
+                            "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,"
+                            "areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.12,areverse",
+                            "-c:a", "libmp3lame", "-b:a", "96k", trimmed], check=True)
+            os.remove(part)
+            os.replace(trimmed, out)
             return
         except Exception as e:  # edge-tts 偶发 NoAudioReceived，重试即可；某音色被下线时会连续失败
             if os.path.exists(part):
@@ -232,7 +201,7 @@ async def main() -> int:
             spoken = spoken_text(text, {**ep_pron, **(scene.get("pronounce") or {})})
             # 引文声部：场景里写 voiceName 就换人读这一句（指纹里带上音色，换了人会自动重配）
             v = scene.get("voiceName") or voice
-            tag = hashlib.sha1(f"{spoken}|{v}|{rate}|{engine}".encode("utf-8")).hexdigest()[:10]
+            tag = hashlib.sha1(f"{spoken}|{v}|{rate}|{engine}|trim1".encode("utf-8")).hexdigest()[:10]   # trim1：头尾静音已剪，旧缓存作废
             mp3 = os.path.join(audio_dir, f"{i:02d}-{tag}.mp3")
             # 同一场景的旧指纹文件：文案已改，留着只会误导，清掉
             for stale in glob.glob(os.path.join(audio_dir, f"{i:02d}-*.mp3")) + glob.glob(os.path.join(audio_dir, f"{i:02d}.mp3")):
@@ -258,8 +227,21 @@ async def main() -> int:
                     fallbacks += 1
             d = duration_of(mp3)
             frames = int(round(max(minlen, d + lead / FPS + tail) * FPS))
+            # 兜底：剧本里的 min 是作者估的，估长了就出现大段无声。实测后超过 MAX_DEAD 秒的场景自动收到「口播 + MAX_DEAD」，
+            # 并告警让作者知道（校验器在配音前也会按字数提醒）。成片检查的上限是连续无声 3 秒，这里留出声前的等待。
+            MAX_DEAD = 2.5 if pace == 'douyin' else 4.5      # 慢节奏长视频给画面留时间
+            if frames / FPS - d > MAX_DEAD + 0.01:
+                new_frames = int(round((d + lead / FPS + MAX_DEAD - lead / FPS) * FPS))
+                print(f"WARN  第 {i + 1} 场（{scene.get('type')}）剧本 min {minlen:.1f} 秒，口播只有 {d:.1f} 秒；已自动收到 {new_frames / FPS:.1f} 秒（口播 + {MAX_DEAD} 秒），免得大段无声")
+                frames = new_frames
             scene["voiceFile"] = f"audio/{ep_id}/{os.path.basename(mp3)}"
             scene["voiceDur"] = round(d, 3)
+            # 无声 = 场景时长 − 发声时长（含出声前的 lead 和读后的留白）。超过 3 秒观众会划走，告警并记进分镜；
+            # 修法是把剧本里该场的 min 改小（抖音节奏原文场 4–5 秒够用），校验器在配音前也会按字数提醒
+            dead = round(frames / FPS - d, 2)
+            scene["deadAir"] = dead
+            if dead > 3.0:
+                print(f"WARN  第 {i + 1} 场（{scene.get('type')}）无声 {dead:.1f} 秒：口播只有 {d:.1f} 秒，场景却撑了 {frames / FPS:.1f} 秒；把剧本里该场的 min 改小")
             print(f"{i:02d}: {d:.2f}s -> {frames} frames  {text[:18]}…")
         scene["frames"] = frames
         total += frames

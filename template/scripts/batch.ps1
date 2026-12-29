@@ -24,6 +24,9 @@ foreach ($c in $files) {
   Write-Host "[$(Get-Date -Format HH:mm:ss)] ==> $name  渲染"
   npx remotion render Episode "out/$name.mp4" --props="src/data/episodes/$name.json"
   if ($LASTEXITCODE -ne 0) { throw "render failed: $name" }
+# 响度归一到 -16 LUFS：全季一致，抖音不会被自动压小声
+python scripts/normalize.py "out/$name.mp4"
+if ($LASTEXITCODE -ne 0) { throw "normalize failed: $name" }
 
   if (!$SkipCheck) {
     Write-Host "[$(Get-Date -Format HH:mm:ss)] ==> $name  检查"

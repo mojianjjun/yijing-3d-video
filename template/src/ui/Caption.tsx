@@ -28,7 +28,7 @@ export const splitCaption = (text: string, max = 16): string[] => {
 };
 
 // 逐句字幕：在配音时长内均匀切换，简体，屏底部
-export const Caption: React.FC<{ text: string; durationInFrames: number }> = ({ text, durationInFrames }) => {
+export const Caption: React.FC<{ text: string; durationInFrames: number; top?: number; shift?: number }> = ({ text, durationInFrames, top = 1726, shift = 0 }) => {
   const frame = useCurrentFrame();
   const chunks = splitCaption(text);
   if (chunks.length === 0) return null;
@@ -43,9 +43,9 @@ export const Caption: React.FC<{ text: string; durationInFrames: number }> = ({ 
     <div
       style={{
         position: 'absolute',
-        left: 0,
+        left: shift,               // 内容列中心对齐安全区中心
         width: W,
-        top: 1726, // 文字层下方、落款印章上方的空白带，避让注释
+        top, // 由版式决定：抖音版落在安全区内的字幕带，慢节奏版在页面下方
         display: 'flex',
         justifyContent: 'center',
         opacity,

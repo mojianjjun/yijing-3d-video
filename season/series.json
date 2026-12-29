@@ -8854,7 +8854,7 @@
    "long_ep": "L001",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -8868,7 +8868,7 @@
    "long_ep": "L001",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -8883,7 +8883,7 @@
    "long_ep": "L001",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -8897,7 +8897,7 @@
    "long_ep": "L001",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -8912,7 +8912,7 @@
    "long_ep": "L001",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -8926,7 +8926,7 @@
    "long_ep": "L001",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -8941,7 +8941,7 @@
    "long_ep": "L001",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -8955,7 +8955,7 @@
    "long_ep": "L001",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -8970,7 +8970,7 @@
    "long_ep": "L001",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -8984,7 +8984,7 @@
    "long_ep": "L001",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -8999,7 +8999,7 @@
    "long_ep": "L001",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -9013,7 +9013,7 @@
    "long_ep": "L001",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -29279,7 +29279,7 @@
   }
  ],
  "progress": {
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "cards": {
    "total": 14,
    "draft": 0,
@@ -29287,8 +29287,8 @@
    "ai-approved": 14,
    "approved": 0
   },
-  "scripts_ok": 0,
-  "scripts_legacy": 30,
+  "scripts_ok": 6,
+  "scripts_legacy": 24,
   "videos": 10,
   "by_kind": {
    "卦辞": {
@@ -29315,15 +29315,15 @@
    "爻辞": {
     "总": 386,
     "卡": 12,
-    "剧本": 0,
-    "旧稿": 30,
+    "剧本": 6,
+    "旧稿": 24,
     "成片": 10
    },
    "小象": {
     "总": 386,
     "卡": 12,
-    "剧本": 0,
-    "旧稿": 30,
+    "剧本": 6,
+    "旧稿": 24,
     "成片": 10
    },
    "文言": {

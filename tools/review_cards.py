@@ -32,6 +32,7 @@ elif cmd == 'plan':
     ids = [c for c in ids if c not in bad]
     if not ids: print('没有待审的卡（都审过了，或都没通过机器验收）'); sys.exit(0)
     tpl = open(os.path.join(ROOT, 'references', 'card-review-prompt.md'), encoding='utf-8').read()
+    tpl = tpl.replace('{SKILL_DIR}', ROOT)
     prompt = tpl.replace('{N}', str(len(ids))).replace('{CARD_LIST}', '、'.join(f'`{c}.json`' for c in ids))
     os.makedirs(REV, exist_ok=True); p = os.path.join(REV, 'prompt.md'); open(p, 'w', encoding='utf-8').write(prompt)
     print(f'待盲审 {len(ids)} 张（已跳过未通过机器验收的 {len(bad)} 张）：{" ".join(ids)}')

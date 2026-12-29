@@ -7,9 +7,12 @@ export const CLAMP = {
   extrapolateRight: 'clamp',
 } as const;
 
-// 宣纸底 + 轻微晕染
-export const Paper: React.FC = () => (
-  <AbsoluteFill style={{ backgroundColor: C.paper, backgroundImage: NOISE }}>
+// 宣纸底 + 轻微晕染。纸纹每两帧挪 1 像素：低对比度的颗粒缓慢流动，纯文字场景也不会死板
+export const Paper: React.FC = () => {
+  const frame = useCurrentFrame();
+  const g = Math.floor(frame / 2) % 320;
+  return (
+  <AbsoluteFill style={{ backgroundColor: C.paper, backgroundImage: NOISE, backgroundPosition: `${g}px ${Math.floor(g / 2) % 320}px` }}>
     <AbsoluteFill
       style={{
         background:
@@ -17,7 +20,8 @@ export const Paper: React.FC = () => (
       }}
     />
   </AbsoluteFill>
-);
+  );
+};
 
 // 朱砂印章；stamp 传入 0..1 的弹簧进度即为「盖章」动画
 export const Seal: React.FC<{
@@ -56,7 +60,7 @@ export const Seal: React.FC<{
 };
 
 // 双线边框 + 右下角落款印章
-export const Frame: React.FC<{ sealText?: string }> = ({ sealText = '易經' }) => (
+export const Frame: React.FC<{ sealText?: string; sealStyle?: React.CSSProperties }> = ({ sealText = '易經', sealStyle }) => (
   <>
     <div
       style={{
@@ -81,7 +85,7 @@ export const Frame: React.FC<{ sealText?: string }> = ({ sealText = '易經' }) 
         opacity: 0.45,
       }}
     />
-    <Seal text={sealText} style={{ right: 72, bottom: 74 }} />
+    <Seal text={sealText} style={sealStyle ?? { right: 72, bottom: 74 }} />
   </>
 );
 

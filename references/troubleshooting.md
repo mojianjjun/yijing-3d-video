@@ -27,6 +27,18 @@ WARN 不阻塞出片，但成片后要处理：「口播 N 字建议不超过 30
 - **某一个音色连续 5 次都失败、别的音色正常**：这个音色被微软下线了。2026-12-28 实测 `zh-CN-YunyeNeural`（云野）已不可用，引文声部改用 `zh-CN-YunyangNeural`（云扬）。排查办法：直接用 `edge_tts.Communicate('测试', 音色).save('_t.mp3')` 逐个试，能出文件的就可用。
 - **合成失败不会留半截文件**：脚本先写 `.part`，成功才改名。如果看到 `ffprobe: Invalid argument`，是旧版本留下的坏缓存，删掉 `public/audio/<集>/` 里那一个 mp3 再重跑。
 
+## 成片检查报「有内容落在抖音界面遮挡区」
+
+字幕、文字、印章伸进了抖音会盖住的区域。跑 `python <技能>/tools/safe_preview.py out/<集号>.mp4` 看红色区域里有什么。常见原因：改了 `theme.ts` 里的 `LAYOUT.douyin`、给场景写了很长的 `overlay.note`（会往下挤）、口播太长导致字幕换行。修完跑 `tools/selftest.py --visual` 确认六种场景的样张都还在安全区内。
+
+## 成片检查报响度不在范围
+
+`python scripts/normalize.py out/<集号>.mp4` 归一到 -16 LUFS。`make_episode.py` 和 `batch.ps1` 已经自动做；手工渲染的成片要自己跑一次。
+
+## 校验提醒「口播含多音字」
+
+读音表在 `scripts/pronounce_data.py`，配音和校验共用。被提醒的字是表里没有的：确认它在这句话里该怎么读，加一条 `(r"上下文", "替身")` 进表——左边是口播里的写法，右边只送进配音引擎，字幕不受影响。带上下文写（如「乘马」而不是单个「乘」），免得误伤现代词。
+
 ## 爻卡状态看不懂 / 写了剧本却被 season_check 拦下
 
 `python <技能>/tools/review_cards.py status` 看每张卡的状态：`draft` 刚压出来还没审；`rework` 交叉审或人工发现严重问题退回了；`ai-approved` 交叉审通过；`approved` 人工抽审通过。

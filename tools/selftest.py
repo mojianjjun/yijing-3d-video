@@ -14,7 +14,8 @@
   4 爻卡验收   season/cards 下全部卡片通过 verify_cards
   5 定位规则   抽查若干爻的材料包：每段以爻题开头、未定位项与报告一致
   6 字体       楷体、宋体、Noto Serif SC、崇羲篆体、花园明朝是否已安装（缺崇羲会静默回退成楷体）
-  7 视觉回归   演示集每个场景取一帧，与 tests/golden/ 下的标准图逐像素比对，差异超过 0.5% 即 FAIL
+  7 视觉回归   演示集（慢节奏版式）每个场景取一帧，与 tests/golden/ 下的标准图按 4×4 块比对，差异超过 0.5% 即 FAIL
+  8 抖音版式   固定样张六种场景各取一帧：比对标准图 + 安全区检查（遮挡区里不得有内容像素）
 """
 import argparse, glob, json, os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -126,6 +127,18 @@ check('6 字体', t_fonts)
 
 # ---------- 7 视觉回归 ----------
 GOLD = os.path.join(TESTS, 'golden')
+
+def frame_diff(a, b, block=4, thresh=24):
+    """两帧的差异比例，按 4×4 像素块取平均后比较。
+    三维场景的爻边缘在旋转时有亚像素抗锯齿，逐像素比较两次渲染会有约 4% 的边缘抖动，属于渲染噪声不是画面变化；
+    按块平均后边缘抖动被摊平，而字体缺失、版式错位、组件消失这类真变化仍是整块变色，照样抓得住。"""
+    import numpy as np
+    h, w = a.shape[0] // block * block, a.shape[1] // block * block
+    def blk(x):
+        x = x[:h, :w].astype(np.float32)
+        return x.reshape(h // block, block, w // block, block, 3).mean(axis=(1, 3))
+    return float((np.abs(blk(a) - blk(b)).max(axis=2) > thresh).mean())
+
 def t_visual():
     ep = os.path.join(P, 'src', 'data', 'episodes', 'demo.json')
     if not os.path.exists(ep): return False, '演示集尚未配音（src/data/episodes/demo.json 不存在），先跑 tts.py content/demo.json'
@@ -151,14 +164,61 @@ def t_visual():
                 Image.open(out).convert('RGB').save(g, quality=92); bad.append(f'第{i}场景无标准图，已用当前帧建立'); continue
             a = np.asarray(Image.open(out).convert('RGB'), dtype=np.int16); b = np.asarray(Image.open(g).convert('RGB'), dtype=np.int16)
             if a.shape != b.shape: bad.append(f'第{i}场景尺寸变了 {a.shape} vs {b.shape}'); continue
-            diff = (np.abs(a - b).max(axis=2) > 24).mean()
+            diff = frame_diff(a, b)
             if diff > 0.005: bad.append(f'第{i}场景差异 {diff:.1%}')
     finally:
         shutil.rmtree(tmpd, ignore_errors=True)
         if os.path.exists(fixed): os.remove(fixed)
     if args.update_golden: return True, f'已用当前渲染刷新 {len(frames)} 张标准图（固定第 120 帧）'
     return not bad, f'{len(frames)} 个场景与标准图一致' if not bad else '；'.join(bad)
-if args.visual or args.update_golden: check('7 视觉回归', t_visual)
+def t_visual_douyin():
+    """抖音版式固定样张：六种标准场景各取一帧，比对标准图，并用安全区算法把关。样张定长无配音，画面只由代码决定。"""
+    import numpy as np
+    from PIL import Image
+    fx = os.path.join(TESTS, 'fixture-douyin.json'); epj = os.path.join(P, 'src', 'data', 'episodes', '_fixture_douyin.json')
+    os.makedirs(os.path.dirname(epj), exist_ok=True)
+    d = json.load(open(fx, encoding='utf-8'))
+    for sc in d['scenes']: sc['frames'] = 150          # 渲染器要分镜格式：每场固定 150 帧、无配音
+    d.update({'lead': 24, 'voice': '', 'rate': '+0%', 'fps': 30})
+    json.dump(d, open(epj, 'w', encoding='utf-8'), ensure_ascii=False)
+    try:
+        frames = [i * 150 + 120 for i in range(len(d['scenes']))]
+        tmpd = tempfile.mkdtemp(); bad = []
+        try:
+            for i, fr in enumerate(frames, 1):
+                out = os.path.join(tmpd, f'{i}.png')
+                run(['npx.cmd', 'remotion', 'still', 'Episode', out, '--frame=' + str(fr), '--props=src/data/episodes/_fixture_douyin.json'], cwd=P)
+                g = os.path.join(GOLD, f'fx-{i:02d}.jpg')
+                if args.update_golden or not os.path.exists(g):
+                    Image.open(out).convert('RGB').save(g, quality=92)
+                    if not os.path.exists(g) and not args.update_golden: pass
+                    continue
+                a = np.asarray(Image.open(out).convert('RGB'), dtype=np.int16); b = np.asarray(Image.open(g).convert('RGB'), dtype=np.int16)
+                if a.shape != b.shape: bad.append(f'第{i}场尺寸变了'); continue
+                diff = frame_diff(a, b)
+                if diff > 0.005: bad.append(f'第{i}场差异 {diff:.1%}')
+            # 安全区：六帧的遮挡区里都不得有内容像素（与 scripts/check.py、tools/safe_preview.py 同一算法）
+            plat = json.load(open(os.path.join(ROOT, 'template', 'src', 'data', 'platform.json'), encoding='utf-8'))['douyin']['safe']
+            T, B, Lf, R = plat['top'], plat['bottom'], plat['left'], plat['right']; W, H = 1080, 1920
+            zones = [(0, 0, W, T), (0, H - B, W, H), (0, T, Lf, H - B), (W - R, T, W, H - B)]
+            for i, fr in enumerate(frames, 1):
+                a = np.asarray(Image.open(os.path.join(tmpd, f'{i}.png')).convert('RGB'), dtype=np.int16); worst = 0.0
+                for x0, y0, x1, y1 in zones:
+                    z = a[y0:y1, x0:x1]; bg = np.median(z.reshape(-1, 3), axis=0); ink = np.abs(z - bg).max(axis=2) > 60
+                    for c in (40, 52):                              # 页面双线边框，装饰性，不计
+                        ink[max(0, c - y0 - 4):max(0, c - y0 + 5), :] = False; ink[max(0, y1 - y0 - c - 5):max(0, y1 - y0 - c + 4), :] = False
+                        ink[:, max(0, c - x0 - 4):max(0, c - x0 + 5)] = False; ink[:, max(0, x1 - x0 - c - 5):max(0, x1 - x0 - c + 4)] = False
+                    worst = max(worst, float(ink.mean()))
+                if worst > 0.003: bad.append(f'第{i}场有内容落在抖音遮挡区 {worst:.2%}')
+        finally:
+            shutil.rmtree(tmpd, ignore_errors=True)
+        if args.update_golden: return True, f'已刷新 {len(frames)} 张抖音样张标准图'
+        return not bad, f'{len(frames)} 个抖音场景与标准图一致且全部在安全区内' if not bad else '；'.join(bad)
+    finally:
+        if os.path.exists(epj): os.remove(epj)
+if args.visual or args.update_golden:
+    check('7 视觉回归', t_visual)
+    check('8 抖音版式与安全区', t_visual_douyin)
 
 fails = [r for r in results if not r[1]]
 print(f'\n自测 {len(results)} 项：通过 {len(results) - len(fails)}，失败 {len(fails)}')

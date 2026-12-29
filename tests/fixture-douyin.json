@@ -1,0 +1,13 @@
+{
+  "id": "_fixture_douyin",
+  "title": "抖音版式固定样张（自测用，不发布）",
+  "pace": "douyin",
+  "scenes": [
+    { "type": "hook", "hexagram": 1, "yao": 1, "min": 5, "overlay": { "title": "最不該急著表現" } },
+    { "type": "hexagram", "hexagram": 1, "yao": 1, "min": 5 },
+    { "type": "principle", "hexagram": 1, "yao": 1, "min": 5, "overlay": { "title": "先別急著推翻", "stamp": true, "note": "潛龍勿用。" } },
+    { "type": "story", "hexagram": 1, "yao": 1, "person": "漢高祖", "min": 5, "overlay": { "note": "生於暴秦之世，隱居為泗水亭長" } },
+    { "type": "boundary", "hexagram": 1, "yao": 1, "min": 5, "overlay": { "title": "時機到了就出手" } },
+    { "type": "outro", "hexagram": 1, "yao": 1, "min": 5 }
+  ]
+}

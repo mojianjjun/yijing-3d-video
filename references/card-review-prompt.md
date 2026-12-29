@@ -7,10 +7,10 @@
 
 ## 输入
 
-- 卡片：`C:\Users\Admin\.dsh\skills\yijing-3d-video\season\cards\` 下的 {CARD_LIST}
+- 卡片：`{SKILL_DIR}\season\cards\` 下的 {CARD_LIST}
 - 每张卡对应的原始材料包：同目录 `_raw\` 下同名文件，内含六家注疏的原文 `excerpts[].text`。
   《周易正义》一段里以〔王弼注〕〔孔颖达疏〕为界，是两个人的话，归属要看准。
-- 规范：`C:\Users\Admin\.dsh\skills\yijing-3d-video\references\card-guide.md`
+- 规范：`{SKILL_DIR}\references\card-guide.md`
 
 ## 只查这四件事
 
@@ -21,7 +21,7 @@
 
 ## 输出
 
-把结论写成一个 JSON 文件：`C:\Users\Admin\.dsh\skills\yijing-3d-video\season\cards\_review\ai-review.json`（目录不存在就创建）：
+把结论写成一个 JSON 文件：`{SKILL_DIR}\season\cards\_review\ai-review.json`（目录不存在就创建）：
 
 ```
 { "001-1": { "verdict": "pass" | "rework", "issues": [ {"field": "readings[2].gist", "severity": "major" | "minor", "problem": "……", "evidence": "材料包原文片段"} ] }, ... }
