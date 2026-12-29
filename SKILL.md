@@ -4,7 +4,7 @@ description: "做易经视频、周易视频、讲一爻、讲一卦、八卦 3D
 tags: [周易, 易经, 国学, 短视频, Remotion, three.js, 抖音, 爻卡, edge-tts, 全书]
 metadata:
   tags: yijing, 周易, 易经, remotion, three.js, video, 3d, 国学, 八卦, 爻辞, 易传, 爻卡
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 # 易经全书视频（Remotion + three.js）
@@ -155,6 +155,7 @@ python <工程>/scripts/tts.py content/ep101.json
 - 音色健康检查：`python <工程>/scripts/tts.py content/ep101.json --check`（或 `--voice zh-CN-xxx`），一分钟知道某个音色是否还在。主音色连续失败会**告警**后落到备用男声，并把回退写进分镜的 `voiceFallback`，不会悄悄换；主音色恢复后重跑自动换回。
 - 引擎：默认 `edge-tts`（需联网）。本地备用 `"engine": "kokoro"`（Apache-2.0，离线；中文音色是编号如 `zm_009`，首次运行需能访问 HF 镜像下载权重）。只在两个触发点切换：edge-tts 音色再被下线、账号准备开通变现。两种引擎走同一套读音替身表，多音字都已验证。
 - 音色：旁白默认 `zh-CN-YunjianNeural`；**引文声部**在场景里写 `"voiceName": "zh-CN-YunyangNeural"`（原来的 Yunye 已被微软下线，会连续失败）。语速跟 `pace` 走：`classic` 为 `-8%`，`douyin` 为 `+10%`。
+- **不干瘪**：每集口播至少一个具体名词（地点 / 年龄 / 数字 / 官职）、一句引语或对话、一个具体处境，收尾是动作不是金句。校验器会查前两条里能量化的部分，细则见 [references/content-guide.md](references/content-guide.md)。
 - 多音、生僻字读音表在 `<工程>/scripts/pronounce_data.py`（源码在 `template/scripts/`）（105 条：否→痞、屯→谆、观→灌、姤→构、夬→怪、爻→摇、乾→前……），**配音和校验共用这一份**：校验先按配音同样的方式替换，再判断还有没有风险，所以不会把「是否」「观望」误报成多音字。听到读错的字直接加进表；单集临时补的在顶层写 `pronounce`。
 
 ### 5. 预览与渲染

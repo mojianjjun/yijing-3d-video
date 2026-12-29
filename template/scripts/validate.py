@@ -280,6 +280,20 @@ def check_episode(ep: dict, filename: str = "") -> tuple[list[str], list[str]]:
 
     if 0 < total < 20 or total > 120:
         warns.append(f"各场景最短时长合计 {total:.0f} 秒，建议全片 30–90 秒")
+    # 不干瘪：具体度检查（只查能量化的两条；引语、处境靠写手和模板）
+    voices = [sc.get("voice", "") for sc in ep.get("scenes", []) if sc.get("voice")]
+    joined = "".join(voices)
+    concrete = re.search(r"[一二三四五六七八九十百千万两]+[岁年月日里个人家天步石斤亩]|亭长|丞相|将军|大夫|太守|刺史|尚书|沛县|咸阳|洛阳|长安|临淄|邯郸|大梁", joined)
+    if voices and not concrete:
+        warns.append("全片口播没有任何具体名词（年龄、地点、数字、官职），会显得干瘪；补一个卡片里有出处的细节")
+    formula = re.findall(r"不是[^，。！？]{1,10}[，,]\s*(而是|是)", joined)
+    if len(formula) > 1:
+        warns.append(f"金句公式「不是…是…」出现 {len(formula)} 次，全片最多一次")
+    scenes_ = ep.get("scenes") or [{{}}]
+    last = scenes_[-1].get("voice", "")
+    if re.search(r"不是[^，。！？]{1,10}[，,]\s*(而是|是)", last):
+        warns.append("收尾用了「不是…是…」格言体；改成观众今天能做的一个动作")
+
     return errors, warns
 
 

@@ -1,5 +1,5 @@
-import React from 'react';
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { continueRender, delayRender, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { C, FONT_BODY, FONT_SEAL, FONT_TITLE, LAYOUT, type Layout } from '../theme';
 import { getHexagram, getYao, HEXAGRAMS, yaoName } from '../data/hexagrams';
 import { hasYao, type Overlay as OverlaySpec, type Scene, type TagPos } from '../types';
@@ -88,8 +88,19 @@ export const OverlayView: React.FC<{ overlay: OverlaySpec; scene: Scene; scale?:
     if (isMorph) est += lh(S(110)) + 22 + lh(S(46)) + 10;
     if (next) est += L.nextGap + 16 * 2 + lh(S(34)) + 8 + lh(S(Math.min(60, Math.floor(L.nextMax / next.text.length))));
   }
-  const room = L.captionTop - 24 - blockTop;
+  const room = L.captionTop - 70 - blockTop;   // 70：字幕带上方留出的余量，实测 24 时预告框会和字幕相叠
   const fit = est - blockTop > room && est > blockTop ? Math.max(0.78, room / (est - blockTop)) : 1;
+  // 估算只是初值：真实高度在渲染时量出来再定缩放（Remotion 等到量完才截帧）。字幕带前留 70px 余量。
+  const ref = useRef<HTMLDivElement>(null);
+  const [measured, setMeasured] = useState<number | null>(null);
+  const [handle] = useState(() => delayRender('量文字块高度'));
+  useLayoutEffect(() => {
+    // 必须等字体就绪再量：字体没加载完时标题会按回退字体换行，量出来的高度是错的
+    const measure = () => { if (ref.current) setMeasured(ref.current.scrollHeight); continueRender(handle); };
+    // 两道等待：字体就绪 + 两帧之后布局稳定（场景刚挂载时父容器宽度还没排好，量出来的标题会逐字换行）
+    const raf2 = () => requestAnimationFrame(() => requestAnimationFrame(measure));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(raf2); else raf2();
+  }, []);  const fitM = measured ? Math.max(0.6, Math.min(1, (L.captionTop - 70 - blockTop) / measured)) : 1;
 
   const body = (
     <>
@@ -105,13 +116,14 @@ export const OverlayView: React.FC<{ overlay: OverlaySpec; scene: Scene; scale?:
         />
       )}
       <div
+        ref={ref}
         style={{
           position: 'absolute',
           left: L.contentShift,          // 安全区左右不对称，内容列中心对到安全区中心
           right: -L.contentShift,
           top: blockTop,
           // 文字块估算底边会撞进字幕带时，整体等比缩小（最小 0.78），保证注释不被字幕盖住
-          transform: fit < 1 ? `scale(${fit})` : undefined,
+          transform: fitM < 0.999 ? `scale(${fitM})` : undefined,
           transformOrigin: '50% 0',
           display: 'flex',
           flexDirection: 'column',

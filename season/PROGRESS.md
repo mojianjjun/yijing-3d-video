@@ -25,7 +25,7 @@
 
 | 集 | 卦 · 爻 | 爻卡 | 剧本 | 成片 | 时长 | 发布文案 |
 |---|---|---|---|---|---|---|
-| ep101 | 乾·初九 | ai-approved | script | 已出 | 29s | 已写 |
+| ep101 | 乾·初九 | ai-approved | script | 已出 | 41s | 已写 |
 | ep102 | 乾·九二 | ai-approved | script | 已出 | 31s | 已写 |
 | ep103 | 乾·九三 | ai-approved | script | 已出 | 30s | 已写 |
 | ep104 | 乾·九四 | ai-approved | script | 已出 | 30s | 已写 |
