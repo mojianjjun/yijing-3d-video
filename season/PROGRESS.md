@@ -26,11 +26,11 @@
 | 集 | 卦 · 爻 | 爻卡 | 剧本 | 成片 | 时长 | 发布文案 |
 |---|---|---|---|---|---|---|
 | ep101 | 乾·初九 | ai-approved | script | 已出 | 41s | 已写 |
-| ep102 | 乾·九二 | ai-approved | script | 已出 | 31s | 已写 |
-| ep103 | 乾·九三 | ai-approved | script | 已出 | 30s | 已写 |
-| ep104 | 乾·九四 | ai-approved | script | 已出 | 30s | 已写 |
-| ep105 | 乾·九五 | ai-approved | script | 已出 | 30s | 已写 |
-| ep106 | 乾·上九 | ai-approved | script | 已出 | 27s | 已写 |
+| ep102 | 乾·九二 | ai-approved | script | 已出 | 32s | 已写 |
+| ep103 | 乾·九三 | ai-approved | script | 已出 | 32s | 已写 |
+| ep104 | 乾·九四 | ai-approved | script | 已出 | 33s | 已写 |
+| ep105 | 乾·九五 | ai-approved | script | 已出 | 31s | 已写 |
+| ep106 | 乾·上九 | ai-approved | script | 已出 | 32s | 已写 |
 | ep201 | 坤·初六 | ai-approved | 旧稿 | 已出 | 38s | — |
 | ep202 | 坤·六二 | ai-approved | 旧稿 | 已出 | 36s | — |
 | ep203 | 坤·六三 | ai-approved | 旧稿 | 已出 | 39s | — |

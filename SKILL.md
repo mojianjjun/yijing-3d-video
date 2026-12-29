@@ -4,7 +4,7 @@ description: "做易经视频、周易视频、讲一爻、讲一卦、八卦 3D
 tags: [周易, 易经, 国学, 短视频, Remotion, three.js, 抖音, 爻卡, edge-tts, 全书]
 metadata:
   tags: yijing, 周易, 易经, remotion, three.js, video, 3d, 国学, 八卦, 爻辞, 易传, 爻卡
-  version: "2.3.0"
+  version: "2.3.1"
 ---
 
 # 易经全书视频（Remotion + three.js）
@@ -24,6 +24,7 @@ metadata:
 | 审片：对着每场画面写意见 | 4 季控层 | `tools/review_sheet.py` |
 | **一条命令出一集**（校验→配音→渲染→响度归一→检查→文案→全季校验→审片页） | 全部 | `tools/make_episode.py` |
 | 从爻卡写剧本（生成提示词） | 2 剧本层 | `tools/script_from_card.py`（提示词模板 `references/script-from-card.md`） |
+| 给爻卡补史例细节（年龄、地点、原话） | 1 资料层 | `tools/story_detail.py` → 写进卡片 `story_detail`，验收逐字回查刻本 |
 | 看画面会不会被抖音界面挡住 | 3 组件层 | `tools/safe_preview.py` |
 | 核对剧本里的引文 | 1 资料层 | `E:\dsh\易经\资料库\工具\核对依据.py` |
 | 写一集剧本 | 2 剧本层 | [references/episode-schema.md](references/episode-schema.md) |
@@ -50,6 +51,7 @@ yijing-3d-video/
 │  ├─ review_cards.py          交叉审调度：plan → apply → approve / rework
 │  ├─ make_episode.py          一条命令出一集
 │  ├─ script_from_card.py      从爻卡生成「写剧本」提示词（前置条件由脚本守）
+│  ├─ story_detail.py          到正史刻本里定位史例细节（年龄、地点、原话），产出填卡材料
 │  ├─ safe_preview.py          安全区预览：成片叠上平台界面遮挡区
 │  ├─ make_publish.py          发布文案生成器
 │  ├─ review_sheet.py          审片页：按场截图 + 意见框，一键复制给 AI

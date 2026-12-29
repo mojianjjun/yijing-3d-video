@@ -17,6 +17,17 @@ from yjlib import t2s, norm, is_simp   # 与 build_cards 同一套归一化
 
 CARDS = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'season', 'cards')
 RAW = os.path.join(CARDS, '_raw')
+# 史例细节（story_detail）：quote 必须能在史书刻本里逐字找到。书与人物对应见 tools/story_detail.py
+KAN = os.path.join(json.load(open(os.path.join(HERE, '..', 'season', 'config.json'), encoding='utf-8'))['library'], '公版注疏', 'Kanseki')
+KAN_TEXT = {}
+def kanseki(book):
+    if book not in KAN_TEXT:
+        d = os.path.join(KAN, book); KAN_TEXT[book] = ''
+        if os.path.isdir(d):
+            for f in sorted(os.listdir(d)):
+                if f.endswith('.txt'):
+                    KAN_TEXT[book] += open(os.path.join(d, f), encoding='utf-8', errors='ignore').read()
+    return KAN_TEXT[book]
 
 def check(path):
     c = json.load(open(path, encoding='utf-8'))
@@ -55,6 +66,14 @@ def check(path):
     if c.get('jing') != raw.get('jing'): fails.append('jing 与材料包不一致（不要改经文）')
     if c.get('position') != raw.get('position'): fails.append('position 与材料包不一致')
     if (c.get('review') or {}).get('status') not in ('unreviewed', 'ai-approved', 'approved', 'rework'): fails.append('review.status 不合法')
+    # 史例细节：quote 逐字在刻本里，书必须本机有
+    for d in c.get('story_detail') or []:
+        book, q, who = d.get('book', ''), d.get('quote', ''), d.get('person', '')
+        if not q or not book or not who: fails.append('story_detail 每条都要有 person / book / quote'); continue
+        if not os.path.isdir(os.path.join(KAN, book)): fails.append(f'story_detail 引用的《{book}》本机没有，无法核对'); continue
+        # 只比文字：去掉西文校勘标记、段落符和全部标点，写手加不加引号、用哪种逗号都不影响
+        strip = lambda x: re.sub(r'[\x00-\x7F]+|¶|[^\u4e00-\u9fff\u3400-\u4dbf]', '', x)
+        if strip(q) not in strip(kanseki(book)): fails.append(f'story_detail 的话不在《{book}》刻本里：「{q[:24]}」')
     return c, fails, [r.get('risks', []) for r in [c]]
 
 bad_total = 0
