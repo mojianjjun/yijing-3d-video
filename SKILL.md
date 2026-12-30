@@ -4,7 +4,7 @@ description: "做易经视频、周易视频、讲一爻、讲一卦、八卦 3D
 tags: [周易, 易经, 国学, 短视频, Remotion, three.js, 抖音, 爻卡, edge-tts, 全书]
 metadata:
   tags: yijing, 周易, 易经, remotion, three.js, video, 3d, 国学, 八卦, 爻辞, 易传, 爻卡
-  version: "2.4.1"
+  version: "2.5.0"
 ---
 
 # 易经全书视频（Remotion + three.js）
@@ -248,6 +248,8 @@ python <技能>/tools/season_check.py D:\yijing-video --sheet 10   # 另出总�
 见 [references/troubleshooting.md](references/troubleshooting.md)：edge-tts 失败与音色下线、WebGL 失败、字体缺失、示意图越界、标签被压、校验报错怎么改。
 
 ## 方向与状态
+
+**全书总规划**：[season/plan/全书总规划.md](season/plan/全书总规划.md)。64 卦是 64 种处境、386 爻是处境里的位置、易传是使用说明；按《序卦传》切 11 篇（上经 5、下经 6），四条产品线（逐爻短视频 386、卦级精讲 64、易传专题 37、全书导览 14），以篇为里程碑。做任何一集前先看它在篇里的位置。
 
 - **配音引擎：edge-tts 为主，kokoro 为本地备用**，参数与两个切换触发点见第 4 步；评估记录在 `E:\dsh\易经\配音对比-Edge与Kokoro.md`。
 - 声音克隆暂不做。
