@@ -56,6 +56,7 @@ def card_state(n, k):
     return {'unreviewed': 'draft'}.get(st, st)
 
 problems, notes, rows = [], [], []
+STRUCT = {}          # 每集的结构型，循环后查多样性
 script_ids = set()
 for f in sorted(glob.glob(os.path.join(P, 'content', '*.json'))):
     name = os.path.splitext(os.path.basename(f))[0]
@@ -72,6 +73,9 @@ for f in sorted(glob.glob(os.path.join(P, 'content', '*.json'))):
     script_ids.add(eid)
     out = []
     if ep.get('pace') != S['pace']: out.append(f'节奏 {ep.get("pace")} ≠ 全季 {S["pace"]}')
+    if ep.get('pace') == 'douyin' and ep.get('structure') not in ('misread', 'debate', 'failure') and eid not in LEGACY:
+        out.append('顶层缺 structure 或值不合法（misread / debate / failure）')
+    STRUCT[eid] = ep.get('structure')
     if ep.get('voice') and ep['voice'] != S['voice']: out.append(f'旁白 {ep["voice"]} ≠ 全季 {S["voice"]}')
     for i, s in enumerate(ep['scenes'], 1):
         if s.get('voiceName') and s['voiceName'] != S['quoteVoice']:
@@ -109,6 +113,16 @@ for f in sorted(glob.glob(os.path.join(P, 'content', '*.json'))):
     for uid in u['units']:
         for un in series['units']:
             if un['id'] == uid: un['status'] = {'card': cs, 'script': st, 'video': 'video' if has_video else 'none'}
+
+# —— 结构多样性：合格剧本按集序，连续三集不得同一型；分歧型不得超过一半 ——
+order = sorted(e for e in STRUCT if e in script_ids and e not in LEGACY)
+for a, b, c in zip(order, order[1:], order[2:]):
+    if STRUCT[a] and STRUCT[a] == STRUCT[b] == STRUCT[c]:
+        problems.append(f'结构单一：{a}、{b}、{c} 连续三集都是 {STRUCT[a]}，换一种（misread / debate / failure）')
+val = [STRUCT[e] for e in order if STRUCT[e]]
+if val and val.count('debate') > len(val) / 2:
+    problems.append(f'分歧型 {val.count("debate")}/{len(val)} 超过一半，分歧不够硬的爻改回反误读型')
+struct_cnt = {k: val.count(k) for k in ('misread', 'debate', 'failure')}
 
 # —— 汇总 ——
 cards = glob.glob(os.path.join(SEASON, 'cards', '*.json'))

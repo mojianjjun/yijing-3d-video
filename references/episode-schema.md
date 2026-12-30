@@ -8,6 +8,7 @@
 |---|---|---|
 | `id` | string | 集 ID，如 `ep001`。必须与文件名一致；决定音频目录与输出文件名 |
 | `title` | string? | 仅作备注 |
+| `structure` | `'misread'` \| `'debate'` \| `'failure'` | 抖音剧本必填。反误读型：处境 + 一家读法 → 史例；分歧型：甲说 → 乙说 → 落到处境，两家原话逐字取卡片 `readings`；反例型：史例栽了 → 哪一步错了。全季校验：连续三集不得同型，分歧型不得过半 |
 | `engine` | string? | 配音引擎：`edge`（默认，需联网）或 `kokoro`（本地离线，音色写编号如 `zm_009`） |
 | `voice` | string? | 音色，默认 `zh-CN-YunjianNeural`。备选：`zh-CN-YunyangNeural`（云扬，沉稳，引文声部默认用它；原推荐的 Yunye 已被下线）、`zh-CN-YunxiNeural`（年轻）、`zh-CN-XiaoxiaoNeural`（女） |
 | `rate` | string? | 语速，默认 `-8%` |

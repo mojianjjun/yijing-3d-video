@@ -4,7 +4,7 @@ description: "做易经视频、周易视频、讲一爻、讲一卦、八卦 3D
 tags: [周易, 易经, 国学, 短视频, Remotion, three.js, 抖音, 爻卡, edge-tts, 全书]
 metadata:
   tags: yijing, 周易, 易经, remotion, three.js, video, 3d, 国学, 八卦, 爻辞, 易传, 爻卡
-  version: "2.3.1"
+  version: "2.4.0"
 ---
 
 # 易经全书视频（Remotion + three.js）
@@ -39,7 +39,7 @@ yijing-3d-video/
 ├─ SKILL.md                    本文件：路由
 ├─ season/                     4 季控层
 │  ├─ config.json              全季配置：节奏、音色、字体、署名、六家注疏、旧稿清单
-│  ├─ series.json              全书目录：1435 个单元 → 386 短视频集 + 91 长视频集，带进度
+│  ├─ series.json              全书目录：1434 个单元 → 386 短视频集 + 91 长视频集，带进度
 │  ├─ cast.json                64 卦共用卦表：上下卦、错卦、综卦、六爻
 │  ├─ PROGRESS.md              进度台账（season_check.py 自动写）
 │  └─ cards/                   爻卡：HHH-K.json；_raw/ 是原始材料包（逐字切自六家注疏源书，可当原文样本用）
@@ -104,6 +104,8 @@ python <技能>/tools/make_episode.py ep301 --from-card  # 还没剧本：先生
 
 ## 出片七步（细节）
 
+**结构变体**：抖音剧本顶层必须写 `structure`：`misread` 反误读型、`debate` 分歧型（两家对立，原话逐字取卡片）、`failure` 反例型（史例栽了）。`script_from_card.py` 按卡片给建议（史例有败亡 → 反例，否则分歧；分歧不值得讲可退回反误读）。全季校验查两条：连续三集不得同型，分歧型不得过半。
+
 **在哪运行**：下文凡 `<工程>/scripts/` 开头的命令都在**渲染工程根目录**下运行（默认 `D:\yijing-video`，可用环境变量 `YJ_PROJECT` 改），脚本源码在 `template/scripts/`，建工程时同步过去；`<技能>/tools/` 下的命令在任意目录都能跑。
 
 ### 1. 建卡（每一爻第一次做时）
@@ -157,6 +159,7 @@ python <工程>/scripts/tts.py content/ep101.json
 - 音色健康检查：`python <工程>/scripts/tts.py content/ep101.json --check`（或 `--voice zh-CN-xxx`），一分钟知道某个音色是否还在。主音色连续失败会**告警**后落到备用男声，并把回退写进分镜的 `voiceFallback`，不会悄悄换；主音色恢复后重跑自动换回。
 - 引擎：默认 `edge-tts`（需联网）。本地备用 `"engine": "kokoro"`（Apache-2.0，离线；中文音色是编号如 `zm_009`，首次运行需能访问 HF 镜像下载权重）。只在两个触发点切换：edge-tts 音色再被下线、账号准备开通变现。两种引擎走同一套读音替身表，多音字都已验证。
 - 音色：旁白默认 `zh-CN-YunjianNeural`；**引文声部**在场景里写 `"voiceName": "zh-CN-YunyangNeural"`（原来的 Yunye 已被微软下线，会连续失败）。语速跟 `pace` 走：`classic` 为 `-8%`，`douyin` 为 `+10%`。
+- **自测分层**：`python <技能>/tools/selftest.py --fast` 秒级（15 条单元测试 + 数据表 + 定位规则），改脚本后先跑它；不带参数 10 秒内跑完七项；`--visual` 多做视觉回归与抖音安全区。
 - **不干瘪**：每集口播至少一个具体名词（地点 / 年龄 / 数字 / 官职）、一句引语或对话、一个具体处境，收尾是动作不是金句。校验器会查前两条里能量化的部分，细则见 [references/content-guide.md](references/content-guide.md)。
 - 多音、生僻字读音表在 `<工程>/scripts/pronounce_data.py`（源码在 `template/scripts/`）（105 条：否→痞、屯→谆、观→灌、姤→构、夬→怪、爻→摇、乾→前……），**配音和校验共用这一份**：校验先按配音同样的方式替换，再判断还有没有风险，所以不会把「是否」「观望」误报成多音字。听到读错的字直接加进表；单集临时补的在顶层写 `pronounce`。
 

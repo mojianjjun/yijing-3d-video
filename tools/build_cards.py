@@ -38,6 +38,9 @@ def unit(n, k): return U[f'y{n:03d}-{k}']
 # —— 书全文（缓存）——
 _text = {}
 CACHE_DIR = os.path.join(SEASON, 'cards', '_raw', '.cache')      # 随材料包一起，不进仓库
+# 兜底源：殆知阁的电子版有整卦缺失（如《本义》缺贲卦），同一本书在 维基文库/<书名>/ 下有补本时，
+# 把补本拼在主本后面一起定位；切到补本里的条目会标 fallback=True，材料包里注明来源
+FALLBACK = {'周易本义': '周易本义'}
 def book_text(b):
     """书全文的归一结果（逐字转简体、去标点空白 + 到原文的位置映射）。
     六本书约 130 万字逐字转换要几十秒，结果只和源文件有关，所以按文件修改时间缓存到磁盘。"""
@@ -45,15 +48,23 @@ def book_text(b):
         return _text[b]
     src = os.path.join(LIB, '公版注疏', '殆知阁', b + '.txt')
     raw = open(src, encoding='utf-8', errors='ignore').read()
+    srcs = [(src, len(raw))]
+    fb_dir = os.path.join(LIB, '公版注疏', '维基文库', FALLBACK.get(b, ''))
+    if b in FALLBACK and os.path.isdir(fb_dir):
+        for f in sorted(os.listdir(fb_dir)):
+            if f.endswith('.txt'):
+                t = open(os.path.join(fb_dir, f), encoding='utf-8', errors='ignore').read()
+                srcs.append((os.path.join(fb_dir, f), len(t))); raw += '\n' + t
+    primary_len = srcs[0][1]
     os.makedirs(CACHE_DIR, exist_ok=True)
     cache = os.path.join(CACHE_DIR, b + '.pkl')
-    mtime = os.path.getmtime(src)
+    mtime = [(os.path.getmtime(p), n) for p, n in srcs]
     if os.path.exists(cache):
         try:
             import pickle
             c = pickle.load(open(cache, 'rb'))
-            if c.get('mtime') == mtime and c.get('n') == len(raw) and c.get('variant') == VARIANT_ID:
-                _text[b] = (raw, c['flat'], c['posmap']); return _text[b]
+            if c.get('mtime') == mtime and c.get('variant') == VARIANT_ID:
+                _text[b] = (raw, c['flat'], c['posmap'], primary_len); return _text[b]
         except Exception:
             pass                                   # 缓存坏了就当没有，重算
     flat, posmap = [], []
@@ -63,8 +74,8 @@ def book_text(b):
         for c in t2s(ch).translate(VARIANT):
             flat.append(c); posmap.append(i)
     import pickle
-    _text[b] = (raw, ''.join(flat), posmap)
-    pickle.dump({'mtime': mtime, 'n': len(raw), 'variant': VARIANT_ID, 'flat': _text[b][1], 'posmap': posmap}, open(cache, 'wb'))
+    _text[b] = (raw, ''.join(flat), posmap, primary_len)
+    pickle.dump({'mtime': mtime, 'variant': VARIANT_ID, 'flat': _text[b][1], 'posmap': posmap}, open(cache, 'wb'))
     return _text[b]
 
 def key_of(n, k):
@@ -76,6 +87,11 @@ def all_hits(flat, key):
         m0 = re.match(r'^(初[九六]|[九六][二三四五]|上[九六]|用[九六])', key)
         short = key[:len(m0.group(0)) + 2] if m0 else key[:4]
         hits = [m.start() for m in re.finditer(re.escape(short), flat)]
+    if not hits:                                   # 已知异文：革六二「己日 / 已日」、复初九「祇 / 祗」
+        for a, b in (('己日', '已日'), ('祇', '祗'), ('已日', '己日'), ('祗', '祇')):
+            if a in key:
+                hits = [m.start() for m in re.finditer(re.escape(key.replace(a, b)), flat)]
+                if hits: break
     return hits
 
 def excerpts(n, k):
@@ -90,7 +106,7 @@ def excerpts(n, k):
     next_k = order[i + 1] if i + 1 < len(order) else None
     for b in BOOKS:
         try:
-            raw, flat, posmap = book_text(b)
+            raw, flat, posmap, primary_len = book_text(b)
         except FileNotFoundError:
             out.append({'book': b, 'author': AUTHORS.get(b, ''), 'found': False, 'note': '缺文件'}); continue
         hits = all_hits(flat, key_of(n, k))
@@ -116,8 +132,10 @@ def excerpts(n, k):
         text = re.sub(r'\s+', ' ', raw[r0:r1]).strip()
         if b == '周易正义': text = mark_zhengyi(text)
         punct = len(re.findall(r'[，。；：？！]', text)) / max(1, len(text)) * 100
+        fb = r0 >= primary_len
         out.append({'book': b, 'author': AUTHORS.get(b, ''), 'found': True, 'pos': r0, 'hits': len(hits),
-                    'punctuated': punct >= 2, 'chars': len(text), 'text': text[:2600]})
+                    'punctuated': punct >= 2, 'chars': len(text), 'text': text[:2600],
+                    **({'fallback': True, 'note': '取自维基文库四库本（殆知阁电子本缺此卦）'} if fb else {})})
     return out
 
 def modern(n, k):

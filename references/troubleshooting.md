@@ -27,6 +27,14 @@ WARN 不阻塞出片，但成片后要处理：「口播 N 字建议不超过 30
 - **某一个音色连续 5 次都失败、别的音色正常**：这个音色被微软下线了。2026-12-28 实测 `zh-CN-YunyeNeural`（云野）已不可用，引文声部改用 `zh-CN-YunyangNeural`（云扬）。排查办法：直接用 `edge_tts.Communicate('测试', 音色).save('_t.mp3')` 逐个试，能出文件的就可用。
 - **合成失败不会留半截文件**：脚本先写 `.part`，成功才改名。如果看到 `ffprobe: Invalid argument`，是旧版本留下的坏缓存，删掉 `public/audio/<集>/` 里那一个 mp3 再重跑。
 
+## 全季校验报「结构单一：连续三集都是 …」
+
+同一结构型连发三集观众会腻。换一种：卡片 `tension` 有两家对立就改分歧型，史例有败亡就改反例型；都不合适就把中间那集改回反误读型。`python tools/script_from_card.py --force --structure=debate ep105` 可以指定结构重新生成提示词。
+
+## 改了脚本想快速知道有没有改坏
+
+`python <技能>/tools/selftest.py --fast`：1 秒内跑 15 条单元测试（归一化、读音表、校验规则、解析器）加两项秒级检查。FAIL 会直接点名是哪条规则、哪条测试。
+
 ## 成片检查报「有内容落在抖音界面遮挡区」
 
 字幕、文字、印章伸进了抖音会盖住的区域。跑 `python <技能>/tools/safe_preview.py out/<集号>.mp4` 看红色区域里有什么。常见原因：改了 `theme.ts` 里的 `LAYOUT.douyin`、给场景写了很长的 `overlay.note`（会往下挤）、口播太长导致字幕换行。修完跑 `tools/selftest.py --visual` 确认六种场景的样张都还在安全区内。

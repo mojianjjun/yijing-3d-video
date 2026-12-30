@@ -19,6 +19,8 @@ config = json.load(open(os.path.join(SEASON, 'config.json'), encoding='utf-8'))
 series = json.load(open(os.path.join(SEASON, 'series.json'), encoding='utf-8'))
 P = os.environ.get('YJ_PROJECT', r'D:\yijing-video')
 args = sys.argv[1:]; force = '--force' in args; ids = [a for a in args if not a.startswith('--')]
+args_structure = next((a.split('=', 1)[1] for a in args if a.startswith('--structure=')), None)   # --structure=misread|debate|failure 强制结构型
+assert args_structure in (None, 'misread', 'debate', 'failure'), '--structure 只能是 misread / debate / failure'
 if not ids: print(__doc__); sys.exit(1)
 tpl = open(os.path.join(ROOT, 'references', 'script-from-card.md'), encoding='utf-8').read()
 short = {e['id']: e for e in series['episodes_short']}
@@ -30,7 +32,6 @@ for a in ids:
         e = short.get(a)
         if not e: print(f'跳过 {a}：不在全书目录里'); continue
         cid = f"{e['hex']:03d}-{e['yao']}"; eid = a
-    eid = eid if cid != a and 'eid' in dir() else ('ep' + str(int(cid[:3])) + cid[-2:].replace('-', '0') if False else None)
     eid = 'ep' + str(int(cid[:3])) + f'{int(cid[-1]):02d}'
     card_p = os.path.join(SEASON, 'cards', cid + '.json')
     if not os.path.exists(card_p):
@@ -43,9 +44,14 @@ for a in ids:
     if os.path.exists(script) and not force:
         why = '它是旧稿' if eid in legacy else '已有剧本'
         print(f'跳过 {cid}：{eid}.json 已存在（{why}）。确认要覆盖就加 --force'); continue
+    # 结构建议：史例里有败亡 → 反例型；否则分歧型（写手觉得分歧不值得讲可退回反误读型）。--structure 可强制
+    fail_kw = re.compile(r'敗|败|亡|凶|殺|杀|叛|禍|祸')
+    suggest = 'failure' if any(fail_kw.search(s.get('line', '')) for s in card.get('story_candidates', [])) else 'debate'
+    if args_structure: suggest = args_structure
     tpl = tpl.replace('{SKILL_DIR}', ROOT)      # 模板里不写绝对路径，生成时按本机位置填入
-    prompt = tpl.replace('{HEX}', card['hex_name']).replace('{YAO}', card['yao_name']).replace('{EID}', eid).replace('{CID}', cid).replace('{K}', str(card['yao']))
+    prompt = tpl.replace('{STRUCTURE}', {'misread': 'misread 反误读型', 'debate': 'debate 分歧型', 'failure': 'failure 反例型'}[suggest])
+    prompt = prompt.replace('{HEX}', card['hex_name']).replace('{YAO}', card['yao_name']).replace('{EID}', eid).replace('{CID}', cid).replace('{K}', str(card['yao']))
     if eid in legacy: prompt += f'\n\n## 注意\n`{eid}` 目前登记为建卡前的旧稿，这次是用卡片重写。写完后由主控把它从旧稿清单移除。\n'
     out = os.path.join(SEASON, 'cards', '_review', f'script-{cid}.md'); open(out, 'w', encoding='utf-8').write(prompt)
-    made.append((cid, eid, out)); print(f'{cid} {card["hex_name"]}·{card["yao_name"]} → {eid}  提示词：{out}')
+    made.append((cid, eid, out)); print(f'{cid} {card["hex_name"]}·{card["yao_name"]} → {eid}  建议 {suggest}  提示词：{out}')
 print(f'\n共 {len(made)} 份。下一步：用 subagent 工具，每份提示词派一个子代理，让它读该文件并照做。')

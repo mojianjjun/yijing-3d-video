@@ -11,18 +11,29 @@
 - 内容规范：`{SKILL_DIR}\references\content-guide.md`
 - 现成范例：`D:\yijing-video\content\demo.json`（字段写法）
 
-## 结构（固定六场，顶层 `"pace": "douyin"`）
+## 结构（三种之一，顶层写明 `"structure"`，脚本建议：**{STRUCTURE}**）
 
 ```json
-{ "id": "{EID}", "title": "…", "pace": "douyin", "scenes": [ … ] }
+{ "id": "{EID}", "title": "…", "pace": "douyin", "structure": "misread | debate | failure", "scenes": [ … ] }
 ```
 
-1. `hook`：一句断言，口播 ≤ 15 字，从卡里最反常识的那个点切入。`overlay.title` 繁体（≤ 8 字）。
-2. `hexagram` + `"yao": {K}`：原文。口播就是爻辞本身，加 `"voiceName": "zh-CN-YunyangNeural"` 让引文换人读。不要自己写 overlay，爻题和爻辞会自动带出。
-3. `principle`：意思。从卡片 `principles` 里选一条，`line` 可以直接用或微调。
-4. `principle`：案例。优先用卡里的 `story_candidates`（写成 `story` 场景，`person` 用繁体，故事放 `overlay.note` 繁体）或 `history`；没有合适的就用卡片里的现代类比。
-5. `boundary`：用卡片的 `boundary`。`overlay.title` 繁体。
-6. `outro`：一句金句收尾（口播 ≤ 20 字，是你自己的话，不是经文），自动预告下一爻。
+三种的场序都是：钩子 → 原文 → 主体两到三场 → 边界 → 收尾，差别在主体怎么讲。**剧本里写的 `structure` 必须和你实际写的一致**，全季校验会查连续三集不得同型、分歧型不得过半。
+
+| 型 | 适合的卡 | 主体怎么写 |
+|---|---|---|
+| `misread` 反误读 | 多数爻 | `principle`（处境 + 一家读法）→ `story`（史例） |
+| `debate` 分歧型 | `tension` 里有两家明确对立 | `principle`（甲说：……，出处）→ `principle`（乙说：……，出处）→ 一句「你站哪边」或把分歧落到观众处境。两家的原话都来自卡片 `readings` 的 `quote`，写成对话，别写「甲认为乙认为」 |
+| `failure` 反例型 | 史例是栽了的（败、亡、叛） | `story`（这个人这样做，栽了；细节取 `story_detail`）→ `principle`（他哪一步错了，对应哪家读法） |
+
+场的规定：
+
+1. `hook`：一句断言，口播 ≤ 15 字，从卡里最反常识的那个点切入。`overlay.title` 繁体（≤ 8 字）。分歧型的钩子直接亮分歧（「同一个字，五家读成两样」），反例型的钩子亮下场（「这位国君，信了一句吉话，败了」）。
+2. `hexagram` + `"yao": {K}`：原文。口播就是爻辞本身，加 `"voiceName": "zh-CN-YunyangNeural"` 让引文换人读。不要自己写 overlay。
+3. 主体：按上表。`story` 场景 `person` 用繁体，细节放 `overlay.note` 繁体。
+4. `boundary`：用卡片的 `boundary`。`overlay.title` 繁体。
+5. `outro`：收尾动作（见「不干瘪」），自动预告下一爻。
+
+脚本给的 `{STRUCTURE}` 是按卡片字段判的建议：史例里有败亡就建议反例型，否则建议分歧型。**如果卡片的分歧其实不值得讲**（只是细枝末节、或各家说法其实一致），改用反误读型，并把 `structure` 改成 `misread`。
 
 ## 硬规则（校验脚本会拦）
 
@@ -30,7 +41,7 @@
 - **每句解读写 `basis`**：写清来自卡片里的哪家读法，格式如「朱熹《本义》：初阳在下，未可施用」；史例写「《周易正义》孔颖达疏引」。不要把卡片里标了存疑（`risks`）的内容拿来讲。
 - 不做占卜算命、改运化解；不抄国学梦原文。
 - 引文不要手打进 overlay：爻辞由 `yao` 自动带出，其它经文如果上屏必须与卡片 `jing` 逐字一致。
-- 一集只讲一个原则。卡片里 `tension`（各家分歧）如果足够有意思，可以把它当作 principle 第一场的角度，但仍然只讲一个原则。
+- 一集只讲一个原则；分歧型讲的是一个分歧，不是两个原则。
 
 ## 不干瘪（和硬规则同级，校验器会查一部分）
 

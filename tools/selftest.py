@@ -8,7 +8,7 @@
   python selftest.py --project D:\\yijing-video
 
 检查项（每项 PASS / FAIL，最后汇总）：
-  1 数据表     经 64 卦、386 爻辞；传 64 彖、64 大象、386 小象；全书目录 1435 个单元且引用自洽
+  1 数据表     经 64 卦、386 爻辞；传 64 彖、64 大象、386 小象；全书目录 1434 个单元且引用自洽
   2 剧本校验器 正向：示例集与演示集 0 错 0 警；反向：tests/validate-should-fail.json 必须报出全部预期错误
   3 全季校验   正向：当前工程全部一致；反向：临时改错一集必须被报出
   4 爻卡验收   season/cards 下全部卡片通过 verify_cards
@@ -24,6 +24,10 @@ SEASON = os.path.join(ROOT, 'season'); DATA = os.path.join(ROOT, 'data'); TESTS 
 sys.path.insert(0, HERE)
 PY = sys.executable
 results = []
+_REG = []          # 注册的检查项，main() 里按层执行
+FAST = {'1 数据表', '5 定位规则'}   # 秒级，--fast 只跑这些加单元测试
+def _reg(name, fn, fast=False):
+    _REG.append((name, fn, fast or name in FAST))
 def check(name, fn):
     try:
         ok, msg = fn()
@@ -43,13 +47,13 @@ def t_data():
     ids = {u['id'] for u in s['units']}
     bad = [e['id'] for e in s['episodes_short'] + s['episodes_long'] for u in e['units'] if u not in ids]
     cnt = s['counts']
-    ok = n('TUAN') == 64 and n('DAXIANG') == 64 and cnt['xiaoxiang'] == 386 and cnt['yao'] == 386 and cnt['units'] == 1435 and not bad
+    ok = n('TUAN') == 64 and n('DAXIANG') == 64 and cnt['xiaoxiang'] == 386 and cnt['yao'] == 386 and cnt['units'] == 1434 and not bad
     return ok, f'彖 {n("TUAN")} 大象 {n("DAXIANG")} 单元 {cnt["units"]} 悬空引用 {bad[:3]}'
-check('1 数据表', t_data)
+_reg('1 数据表', t_data)
 
 # ---------- 2 剧本校验器 ----------
-ap = argparse.ArgumentParser(); ap.add_argument('--project', default=r'D:\yijing-video'); ap.add_argument('--visual', action='store_true'); ap.add_argument('--update-golden', action='store_true')
-args = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('--project', default=r'D:\yijing-video'); ap.add_argument('--visual', action='store_true'); ap.add_argument('--fast', action='store_true', help='只跑秒级：单元测试 + 数据表 + 定位规则'); ap.add_argument('--update-golden', action='store_true')
+args = ap.parse_args([])          # 导入时用默认值；命令行参数在 main() 里解析
 P = args.project
 VAL = os.path.join(P, 'scripts', 'validate.py')
 def t_validate():
@@ -66,7 +70,7 @@ def t_validate():
     missing = [k for k in need if k not in o]
     ok = all('0 ERROR，0 WARN' in x for x in outs) and not missing and code != 0
     return ok, f'正向 {"；".join(outs)}；反向缺 {missing}' if missing else f'正向 {"；".join(outs)}；反向 8 类全部报出'
-check('2 剧本校验器', t_validate)
+_reg('2 剧本校验器', t_validate)
 
 # ---------- 3 全季校验 ----------
 def t_season():
@@ -83,13 +87,13 @@ def t_season():
     run([PY, sc, P])                      # 恢复后再跑一次，把台账写回正确状态
     ok = pos and code2 != 0 and '节奏 classic' in o2 and '卦 5' in o2
     return ok, f'正向 {"一致" if pos else "不一致：" + o[-200:]}；反向 {"已报出" if code2 != 0 else "未报出"}'
-check('3 全季校验', t_season)
+_reg('3 全季校验', t_season)
 
 # ---------- 4 爻卡验收 ----------
 def t_cards():
     code, o = run([PY, os.path.join(HERE, 'verify_cards.py')])
     return code == 0, o.strip().splitlines()[-1]
-check('4 爻卡验收', t_cards)
+_reg('4 爻卡验收', t_cards)
 
 # ---------- 5 定位规则 ----------
 def t_locate():
@@ -101,11 +105,12 @@ def t_locate():
         for e in d['excerpts']:
             if e.get('found'):
                 n += 1
-                if d['yao_name'] not in e['text'][:14] and e['book'] != '御纂周易折中': bad.append((d['id'], e['book']))
+                head = re.sub(r'\s+', '', e['text'])[:14]          # 四库本把爻题刻成「六 五」，去空格再比
+                if d['yao_name'] not in head and e['book'] != '御纂周易折中': bad.append((d['id'], e['book']))
     few_now = {os.path.basename(f)[:-5] for f in glob.glob(os.path.join(raw, '*.json')) if sum(1 for e in json.load(open(f, encoding='utf-8'))['excerpts'] if e.get('found')) < 4}
     ok = not bad and few_now == miss_report
     return ok, f'已定位 {n} 段；不以爻题开头 {bad[:3]}；不足四家的爻与报告{"一致" if few_now == miss_report else "不一致：" + str(sorted(few_now ^ miss_report))}'
-check('5 定位规则', t_locate)
+_reg('5 定位规则', t_locate)
 
 # ---------- 6 字体 ----------
 def t_fonts():
@@ -123,7 +128,7 @@ def t_fonts():
     need = {'Chong Xi Small Seal': '崇羲篆体（片名和卦名）', 'KaiTi': '楷体', 'SimSun': '宋体', 'Noto Serif SC': 'Noto Serif SC（正文）', 'HanaMinB': '花园明朝 B（读刻本异体字）'}
     missing = {v: k for k, v in need.items() if k not in fam}
     return (not missing), ('全部已装：' + '、'.join(need.values())) if not missing else '未安装：' + '、'.join(f'{v}（{k}）' for v, k in missing.items())
-check('6 字体', t_fonts)
+_reg('6 字体', t_fonts)
 
 # ---------- 7 视觉回归 ----------
 GOLD = os.path.join(TESTS, 'golden')
@@ -216,10 +221,24 @@ def t_visual_douyin():
         return not bad, f'{len(frames)} 个抖音场景与标准图一致且全部在安全区内' if not bad else '；'.join(bad)
     finally:
         if os.path.exists(epj): os.remove(epj)
-if args.visual or args.update_golden:
-    check('7 视觉回归', t_visual)
-    check('8 抖音版式与安全区', t_visual_douyin)
+def main():
+    global args, P, VAL
+    args = ap.parse_args(); P = args.project; VAL = os.path.join(P, 'scripts', 'validate.py')
+    # 第 0 层：单元测试（秒级）
+    import unittest
+    suite = unittest.defaultTestLoader.discover(TESTS, pattern='test_unit.py')
+    r = unittest.TextTestRunner(verbosity=0, stream=open(os.devnull, 'w')).run(suite)
+    bad = [f'{t}: {(e or f)[:120]}' for t, e in r.errors] + [f'{t}: {f[:120]}' for t, f in r.failures]
+    check('0 单元测试', lambda: (r.wasSuccessful(), f'{r.testsRun} 条' + ('' if not bad else '；' + '；'.join(bad[:2]))))
+    for name, fn, fast in _REG:
+        if args.fast and not fast: continue
+        check(name, fn)
+    if args.visual or args.update_golden:
+        check('7 视觉回归', t_visual)
+        check('8 抖音版式与安全区', t_visual_douyin)
+    fails = [x for x in results if not x[1]]
+    print(f'\n自测 {len(results)} 项：通过 {len(results) - len(fails)}，失败 {len(fails)}' + ('（快速层）' if args.fast else ''))
+    sys.exit(1 if fails else 0)
 
-fails = [r for r in results if not r[1]]
-print(f'\n自测 {len(results)} 项：通过 {len(results) - len(fails)}，失败 {len(fails)}')
-sys.exit(1 if fails else 0)
+if __name__ == '__main__':
+    main()

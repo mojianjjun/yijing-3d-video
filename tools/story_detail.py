@@ -22,7 +22,7 @@ BOOK_OF = {
     '夫子': (['孔子', '仲尼'], ['史记']),
     '孔子': (['孔子', '仲尼'], ['史记']), '周西伯': (['西伯', '文王'], ['史记']), '文王': (['西伯', '文王'], ['史记']),
     '宋襄公': (['宋襄公', '襄公'], ['史记', '春秋左传']), '堯': (['堯', '放勳'], ['史记']), '髙宗': (['髙宗', '高宗'], ['史记']),
-    '昭烈': (['凡三往，乃見', '三顧', '昭烈', '先主'], ['三国志']), '伊尹': (['伊尹', '阿衡'], ['史记']), '周公': (['周公', '旦'], ['史记']),
+    '昭烈': (['凡三往，乃見', '枉駕顧之', '昭烈', '先主'], ['三国志蜀书']), '伊尹': (['伊尹', '阿衡'], ['史记']), '周公': (['周公', '旦'], ['史记']),
     '沛公': (['泗水亭長', '大丈夫當如此也', '高祖', '沛公'], ['史记']),
     '晉文公': (['晉文公', '重耳'], ['史记', '春秋左传']), '南蒯': (['南蒯'], ['春秋左传', '史记']),
     '子服惠伯': (['子服惠伯', '惠伯'], ['春秋左传']), '曹髦': (['曹髦', '高貴鄉公'], ['三国志']), '蔡墨': (['蔡墨'], ['春秋左传', '史记']),
@@ -63,22 +63,27 @@ def find(book, alias, limit=4, win=70, prefer=None):
             picked.append((s, f, pos, seg))
     return picked
 
-args = [a for a in sys.argv[1:] if not a.startswith('--')]
-cards = args or [f[:-5] for f in sorted(os.listdir(os.path.join(SEASON, 'cards'))) if f[0].isdigit() and f.endswith('.json')]
-os.makedirs(os.path.join(SEASON, 'cards', '_review'), exist_ok=True)
-for cid in cards:
-    c = json.load(open(os.path.join(SEASON, 'cards', cid + '.json'), encoding='utf-8'))
-    lines = [f'# {cid} {c["hex_name"]}·{c["yao_name"]} 史例细节材料\n', '> 每段都来自刻本，已去掉版面标记。写进卡片 story_detail 的 quote 必须逐字复制这里的文字（可截取连续一段），并注明书名与文件。\n']
-    for s in c.get('story_candidates', []):
-        p = s['person']; spec = BOOK_OF.get(p)
-        lines.append(f'\n## {p}　卡片梗概：「{s.get("line", "")}」')
-        if not spec: lines.append('未登记别名，待补。'); continue
-        aliases, books = spec; found = False; prefer = PART.get(p, [])
-        for book in books:
-            if not os.path.isdir(os.path.join(KAN, book)): continue
-            for a in aliases:
-                for sc, f, pos, seg in find(book, a, prefer=prefer):
-                    found = True; lines.append(f'- 《{book}》{f[:-4]}（细节分 {sc}）：{seg}')
-        if not found: lines.append(f'本机没有可查的书（{ "、".join(books) }），待补。')
-    out = os.path.join(SEASON, 'cards', '_review', f'story-{cid}.md'); open(out, 'w', encoding='utf-8').write('\n'.join(lines))
-    print(cid, '→', out, f'（{len(lines)} 行）')
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    cards = args or [f[:-5] for f in sorted(os.listdir(os.path.join(SEASON, 'cards'))) if f[0].isdigit() and f.endswith('.json')]
+    os.makedirs(os.path.join(SEASON, 'cards', '_review'), exist_ok=True)
+    for cid in cards:
+        c = json.load(open(os.path.join(SEASON, 'cards', cid + '.json'), encoding='utf-8'))
+        lines = [f'# {cid} {c["hex_name"]}·{c["yao_name"]} 史例细节材料\n', '> 每段都来自刻本，已去掉版面标记。写进卡片 story_detail 的 quote 必须逐字复制这里的文字（可截取连续一段），并注明书名与文件。\n']
+        for s in c.get('story_candidates', []):
+            p = s['person']; spec = BOOK_OF.get(p)
+            lines.append(f'\n## {p}　卡片梗概：「{s.get("line", "")}」')
+            if not spec: lines.append('未登记别名，待补。'); continue
+            aliases, books = spec; found = False; prefer = PART.get(p, [])
+            for book in books:
+                if not os.path.isdir(os.path.join(KAN, book)): continue
+                for a in aliases:
+                    for sc, f, pos, seg in find(book, a, prefer=prefer):
+                        found = True; lines.append(f'- 《{book}》{f[:-4]}（细节分 {sc}）：{seg}')
+            if not found: lines.append(f'本机没有可查的书（{ "、".join(books) }），待补。')
+        out = os.path.join(SEASON, 'cards', '_review', f'story-{cid}.md'); open(out, 'w', encoding='utf-8').write('\n'.join(lines))
+        print(cid, '→', out, f'（{len(lines)} 行）')
+
+
+if __name__ == '__main__':
+    main()

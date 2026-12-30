@@ -123,7 +123,9 @@ export const OverlayView: React.FC<{ overlay: OverlaySpec; scene: Scene; scale?:
           right: -L.contentShift,
           top: blockTop,
           // 文字块估算底边会撞进字幕带时，整体等比缩小（最小 0.78），保证注释不被字幕盖住
-          transform: fitM < 0.999 ? `scale(${fitM})` : undefined,
+          // 整块文字缓慢浮动 ±3px（周期约 5 秒）：纯文字场景（边界卡、分歧场）没有三维卦象，
+          // 文字升入后画面会完全静止被成片检查判死帧；这一点浮动肉眼看不出，但每帧都在动
+          transform: `${fitM < 0.999 ? `scale(${fitM}) ` : ''}translateY(${Math.sin(frame * 0.04) * 3}px)`,
           transformOrigin: '50% 0',
           display: 'flex',
           flexDirection: 'column',

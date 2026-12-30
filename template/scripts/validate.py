@@ -280,6 +280,9 @@ def check_episode(ep: dict, filename: str = "") -> tuple[list[str], list[str]]:
 
     if 0 < total < 20 or total > 120:
         warns.append(f"各场景最短时长合计 {total:.0f} 秒，建议全片 30–90 秒")
+    # 结构型：抖音剧本顶层必须写明，三选一；全季校验另查连续三集不得同型、分歧型不得过半
+    if ep.get("pace", "classic") == "douyin" and ep.get("structure") not in ("misread", "debate", "failure"):
+        warns.append('顶层缺 structure 或值不合法：misread 反误读 / debate 分歧 / failure 反例，三选一')
     # 不干瘪：具体度检查（只查能量化的两条；引语、处境靠写手和模板）
     voices = [sc.get("voice", "") for sc in ep.get("scenes", []) if sc.get("voice")]
     joined = "".join(voices)

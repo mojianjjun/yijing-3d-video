@@ -8,7 +8,7 @@
   "status": "card: none / draft 已建卡未审 / rework 退回重做 / ai-approved 交叉审通过 / approved 人工抽审通过；script: legacy 建卡前旧稿 / script；video: video"
  },
  "counts": {
-  "units": 1435,
+  "units": 1434,
   "guaci": 64,
   "yao": 386,
   "tuan": 64,
@@ -8619,8 +8619,7 @@
     "ls-059",
     "ls-060",
     "ls-061",
-    "ls-062",
-    "ls-063"
+    "ls-062"
    ],
    "status": {
     "card": "none",
@@ -9197,7 +9196,7 @@
    "long_ep": "L002",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -9211,7 +9210,7 @@
    "long_ep": "L002",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -9226,7 +9225,7 @@
    "long_ep": "L002",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -9240,7 +9239,7 @@
    "long_ep": "L002",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -9255,7 +9254,7 @@
    "long_ep": "L002",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -9269,7 +9268,7 @@
    "long_ep": "L002",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -9284,7 +9283,7 @@
    "long_ep": "L002",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -9298,7 +9297,7 @@
    "long_ep": "L002",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
+    "script": "script",
     "video": "video"
    }
   },
@@ -9313,8 +9312,8 @@
    "long_ep": "L002",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
-    "video": "none"
+    "script": "script",
+    "video": "video"
    }
   },
   {
@@ -9327,8 +9326,8 @@
    "long_ep": "L002",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
-    "video": "none"
+    "script": "script",
+    "video": "video"
    }
   },
   {
@@ -9342,8 +9341,8 @@
    "long_ep": "L002",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
-    "video": "none"
+    "script": "script",
+    "video": "video"
    }
   },
   {
@@ -9356,8 +9355,8 @@
    "long_ep": "L002",
    "status": {
     "card": "ai-approved",
-    "script": "legacy",
-    "video": "none"
+    "script": "script",
+    "video": "video"
    }
   },
   {
@@ -9436,7 +9435,7 @@
    "kind": "tuan",
    "hex": 3,
    "yao": null,
-   "text": "屯，剛柔始交而難生。動乎險中，大亨貞。雷雨之動滿盈，天造草昧。宜尋建侯而不寧。",
+   "text": "屯，剛柔始交而難生。動乎險中，大亨貞。雷雨之動滿盈，天造草昧。宜建侯而不寧。",
    "short_ep": "ep301",
    "long_ep": "L003",
    "status": {
@@ -12345,7 +12344,7 @@
    "kind": "xiaoxiang",
    "hex": 16,
    "yao": 3,
-   "text": "“盱豫不悔”，位不當也。",
+   "text": "“盱豫有悔”，位不當也。",
    "short_ep": "ep1603",
    "long_ep": "L016",
    "status": {
@@ -13770,7 +13769,7 @@
    "kind": "daxiang",
    "hex": 23,
    "yao": null,
-   "text": "出附于地，剝。上以厚下安宅。",
+   "text": "山附于地，剝。上以厚下安宅。",
    "short_ep": "ep2301",
    "long_ep": "L023",
    "status": {
@@ -16752,7 +16751,7 @@
    "kind": "xiaoxiang",
    "hex": 36,
    "yao": 6,
-   "text": "“初登于天”，照四國也。“後入天地”，失則也。",
+   "text": "“初登于天”，照四國也。“後入于地”，失則也。",
    "short_ep": "ep3606",
    "long_ep": "L036",
    "status": {
@@ -18940,7 +18939,7 @@
    "kind": "tuan",
    "hex": 47,
    "yao": null,
-   "text": "“困”，剛揜也。險以說，因而不失其所，亨，其唯君子乎。“貞大人吉”，以剛中也。“有言不信”，尚口乃窮也。",
+   "text": "“困”，剛揜也。險以說，困而不失其所，亨，其唯君子乎。“貞大人吉”，以剛中也。“有言不信”，尚口乃窮也。",
    "short_ep": "ep4701",
    "long_ep": "L047",
    "status": {
@@ -19027,7 +19026,7 @@
    "hex": 47,
    "yao": 3,
    "name": "六三",
-   "text": "據于蒺藜，入于其宮，不見其妻，凶。",
+   "text": "困于石，據于蒺藜，入于其宮，不見其妻，凶。",
    "short_ep": "ep4703",
    "long_ep": "L047",
    "status": {
@@ -22080,7 +22079,7 @@
    "hex": 61,
    "yao": 4,
    "name": "六四",
-   "text": "月既望，馬匹亡，无咎。",
+   "text": "月幾望，馬匹亡，无咎。",
    "short_ep": "ep6104",
    "long_ep": "L061",
    "status": {
@@ -23066,7 +23065,7 @@
    "kind": "xici-上",
    "part": "xici-上",
    "index": 19,
-   "text": "无咎者，善補過者也。",
+   "text": "无咎者，善補過也。",
    "short_ep": null,
    "long_ep": "LX1-02",
    "status": {
@@ -24886,7 +24885,7 @@
    "kind": "xici-下",
    "part": "xici-下",
    "index": 22,
-   "text": "斷木為杵，掘地為臼，杵臼之利，萬民以濟，蓋取諸《小過》。",
+   "text": "斷木為杵，掘地為臼，臼杵之利，萬民以濟，蓋取諸《小過》。",
    "short_ep": null,
    "long_ep": "LX2-02",
    "status": {
@@ -25278,7 +25277,7 @@
    "kind": "xici-下",
    "part": "xici-下",
    "index": 50,
-   "text": "《易》曰：‘履校滅趾，无咎。",
+   "text": "《易》曰：‘屨校滅趾，无咎。",
    "short_ep": null,
    "long_ep": "LX2-05",
    "status": {
@@ -25530,7 +25529,7 @@
    "kind": "xici-下",
    "part": "xici-下",
    "index": 68,
-   "text": "’”天地絪溫，萬物化醇。",
+   "text": "’”天地絪縕，萬物化醇。",
    "short_ep": null,
    "long_ep": "LX2-06",
    "status": {
@@ -26608,7 +26607,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 20,
-   "text": "動萬物者莫疾乎雷，撓萬物者莫疾乎風，躁萬物者莫乎火，說萬物者莫說乎澤，潤萬物者莫潤乎水，終萬物始萬物者莫盛乎艮。",
+   "text": "動萬物者莫疾乎雷，撓萬物者莫疾乎風，燥萬物者莫熯乎火，說萬物者莫說乎澤，潤萬物者莫潤乎水，終萬物始萬物者莫盛乎艮。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -26860,7 +26859,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 38,
-   "text": "離謂之中男。",
+   "text": "離再索而得女，故謂之中女。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -26874,7 +26873,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 39,
-   "text": "離再索而得女，故謂之中女。",
+   "text": "艮三索而得男，故謂之少男。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -26888,7 +26887,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 40,
-   "text": "艮三索而得男，故謂之少男。",
+   "text": "兌三索而得女，故謂之少女。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -26902,7 +26901,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 41,
-   "text": "兌三索而得女，故謂之少女。",
+   "text": "乾為天，為圓，為君，為父，為玉，為金，為寒，為冰，為大赤，為良馬，為老馬，為瘠馬，為駁馬，為木果。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -26916,7 +26915,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 42,
-   "text": "乾為天，為圓，為君，為父，為玉，為金，為寒，為冰，為大赤，為良馬，為老馬，為瘠馬，為駁馬，為木果。",
+   "text": "坤為地，為母，為布，為釜，為吝嗇，為均，為子母牛，為大輿，為文，為衆，為柄，其于地也為黑。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -26930,7 +26929,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 43,
-   "text": "坤為地，為母，為布，為釜，為吝嗇，為均，為子母牛，為大輿，為文，為衆，為柄，其于地也為黑。",
+   "text": "震為雷，為龍，為玄黃，為旉，為大途，為長子，為決躁，為蒼筤竹，為萑葦。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -26944,7 +26943,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 44,
-   "text": "震為雷，為龍，為玄黃，為旉，為大途，為長子，為決躁，為蒼筤竹，為萑葦。",
+   "text": "其于馬也，為善鳴，為馵足，為作足，為的顙。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -26958,7 +26957,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 45,
-   "text": "其于馬也，為善鳴，為馵足，為作足，為的顙。",
+   "text": "其于稼也，為反生。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -26972,7 +26971,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 46,
-   "text": "其于稼也，為反生。",
+   "text": "其究為健，為蕃鮮。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -26986,7 +26985,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 47,
-   "text": "其究為健，為蕃鮮。",
+   "text": "巽為木，為風，為長女，為繩直，為工，為白，為長，為高，為進退，為不果，為臭。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -27000,7 +26999,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 48,
-   "text": "巽為木，為風，為長女，為繩直，為工，為白，為長，為高，為進退，為不果，為臭。",
+   "text": "其于人也，為寡發，為廣顙，為多白眼，為近利市三倍，其究為躁卦。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -27014,7 +27013,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 49,
-   "text": "其于人也，為寡發，為廣顙，為多白眼，為近利市三倍，其究為躁卦。",
+   "text": "坎為水，為溝瀆，為隱伏，為矯輮，為弓輪。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -27028,7 +27027,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 50,
-   "text": "坎為水，為溝瀆，為隱伏，為矯輮，為弓輪。",
+   "text": "其于人也，為加憂，為心病，為耳痛，為血卦，為赤。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -27042,7 +27041,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 51,
-   "text": "其于人也，為加憂，為心病，為耳痛，為血卦，為赤。",
+   "text": "其于馬也，為美脊，為亟心，為下首，為薄蹄，為曳。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -27056,7 +27055,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 52,
-   "text": "其于馬也，為美脊，為亟心，為下首，為薄蹄，為曳。",
+   "text": "其于輿也，為多眚，為通，為月，為盜。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -27070,7 +27069,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 53,
-   "text": "其于輿也，為多眚，為通，為月，為盜。",
+   "text": "其于木也，為堅多心。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -27084,7 +27083,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 54,
-   "text": "其于木也，為堅多心。",
+   "text": "離為火，為日，為電，為中女，為甲冑，為戈兵。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -27098,7 +27097,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 55,
-   "text": "離為火，為日，為電，為中女，為甲冑，為戈兵。",
+   "text": "其于人也，為大腹。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -27112,7 +27111,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 56,
-   "text": "其于人也，為大腹。",
+   "text": "為乾卦，為鱉，為蟹，為蠃，為蚌，為龜。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -27126,7 +27125,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 57,
-   "text": "為乾卦，為鱉，為蟹，為蠃，為蚌，為龜。",
+   "text": "其于木也，為科上槁。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -27140,7 +27139,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 58,
-   "text": "其于木也，為科上槁。",
+   "text": "艮為山，為徑路，為小石，為門闕，為果蓏，為閽寺，為指，為狗，為鼠，為黔喙之屬。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -27154,7 +27153,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 59,
-   "text": "艮為山，為徑路，為小石，為門闕，為果蓏，為閽寺，為指，為狗，為鼠，為黔喙之屬。",
+   "text": "其于木也，為堅多節。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -27168,7 +27167,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 60,
-   "text": "其于木也，為堅多節。",
+   "text": "兌為澤，為少女，為巫，為口舌，為毀折，為附決。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -27182,7 +27181,7 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 61,
-   "text": "兌為澤，為少女，為巫，為口舌，為毀折，為附決。",
+   "text": "其于地也，為剛滷。",
    "short_ep": null,
    "long_ep": "LS",
    "status": {
@@ -27196,20 +27195,6 @@
    "kind": "shuogua",
    "part": "shuogua",
    "index": 62,
-   "text": "其于地也，為剛滷。",
-   "short_ep": null,
-   "long_ep": "LS",
-   "status": {
-    "card": "none",
-    "script": "none",
-    "video": "none"
-   }
-  },
-  {
-   "id": "ls-063",
-   "kind": "shuogua",
-   "part": "shuogua",
-   "index": 63,
    "text": "為妾，為羊。",
    "short_ep": null,
    "long_ep": "LS",
@@ -29279,7 +29264,7 @@
   }
  ],
  "progress": {
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "cards": {
    "total": 14,
    "draft": 0,
@@ -29287,9 +29272,9 @@
    "ai-approved": 14,
    "approved": 0
   },
-  "scripts_ok": 6,
-  "scripts_legacy": 24,
-  "videos": 10,
+  "scripts_ok": 12,
+  "scripts_legacy": 18,
+  "videos": 12,
   "by_kind": {
    "卦辞": {
     "总": 64,
@@ -29315,16 +29300,16 @@
    "爻辞": {
     "总": 386,
     "卡": 12,
-    "剧本": 6,
-    "旧稿": 24,
-    "成片": 10
+    "剧本": 12,
+    "旧稿": 18,
+    "成片": 12
    },
    "小象": {
     "总": 386,
     "卡": 12,
-    "剧本": 6,
-    "旧稿": 24,
-    "成片": 10
+    "剧本": 12,
+    "旧稿": 18,
+    "成片": 12
    },
    "文言": {
     "总": 9,
@@ -29348,7 +29333,7 @@
     "成片": 0
    },
    "说卦": {
-    "总": 63,
+    "总": 62,
     "卡": 0,
     "剧本": 0,
     "旧稿": 0,
