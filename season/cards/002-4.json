@@ -111,9 +111,37 @@
   "国学梦另有「司马德操善括囊」故事页，但本材料包 modern.story 为空，未收。"
  ],
  "review": {
-  "status": "ai-approved",
+  "status": "approved",
   "notes": "",
   "ai_issues": [],
-  "ai_reviewed_at": "2026-12-28"
+  "ai_reviewed_at": "2026-12-28",
+  "ai2_issues": [
+   {
+    "severity": "minor",
+    "field": "readings[1].gist",
+    "problem": "「闭起才智不用，功不显故无誉」不在 quote 里。",
+    "evidence": "quote「囊所以贮物，以譬心藏知也」"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[2].gist",
+    "problem": "「不被信任」「要把才智藏起来」不在 quote 里。",
+    "evidence": "quote「四居近五之位而无相得之义，乃上下闭隔之时」"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[5].gist",
+    "problem": "「作威作福」与「妄咎妄誉」意思有偏移，原文是胡乱归咎、胡乱称誉，不是逞威福。",
+    "evidence": "quote「不可妄咎妄誉」vs gist「作威作福都会出事」"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[6].gist",
+    "problem": "「八月观」不在 quote 里。",
+    "evidence": "quote「至四则阴盛阳衰。时不可矣」"
+   }
+  ],
+  "ai2_reviewed_at": "2026-12-30",
+  "rounds": 2
  }
 }

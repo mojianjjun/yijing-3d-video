@@ -14,7 +14,7 @@
   3. 结构一致：钩子开场、预告收尾
   4. 原则、边界两类场景必须写 basis（每句解读有依据；钩子是断语，不强制）
   5. 时长不超过配置上限
-  6. **没通过交叉审的卡不写剧本**：有剧本的爻，爻卡必须是 ai-approved（独立 AI 交叉审通过）或 approved（人工抽审通过）。
+  6. **没通过交叉审的卡不写剧本**：有剧本的爻，爻卡必须是 ai-approved（独立 AI 交叉审通过）或 approved（两轮独立盲审都过）。
      config.json 的 legacy_scripts 里列的是建卡之前写的旧稿，标为「旧稿」，不算合格剧本，也不报错。
   7. 发布文案：已写的必须带字体署名；已出片却没写发布文案的给提醒
 
@@ -22,7 +22,7 @@
   unreviewed → draft（刚压出来）
   rework      → 交叉审或人工发现严重问题，退回重做
   ai-approved → 独立 AI 交叉审通过（review_cards.py apply 写入）
-  approved    → 人工抽审通过（review_cards.py approve <卡号> 写入）
+  approved    → 两轮独立盲审通过（review_cards.py apply --round 2 写入）；人工抽审可选，不改变放行
 """
 import argparse, glob, json, os, re, subprocess, sys, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -139,14 +139,14 @@ for un in series['units']:
     if un['status']['video'] != 'none': by[k]['成片'] += 1
 series['progress'] = {'updated': datetime.date.today().isoformat(), 'cards': {'total': len(cards), **cnt}, 'scripts_ok': sum(1 for r in rows if r[3] == 'script'),
                       'scripts_legacy': sum(1 for r in rows if r[3] == 'legacy'), 'videos': sum(1 for r in rows if r[4]), 'by_kind': by}
-series['rules']['status'] = 'card: none / draft 已建卡未审 / rework 退回重做 / ai-approved 交叉审通过 / approved 人工抽审通过；script: legacy 建卡前旧稿 / script；video: video'
+series['rules']['status'] = 'card: none / draft 已建卡未审 / rework 退回重做 / ai-approved 交叉审通过 / approved 两轮独立盲审通过；script: legacy 建卡前旧稿 / script；video: video'
 json.dump(series, open(os.path.join(SEASON, 'series.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 L = ['# 全书视频 · 进度台账', '', f'更新：{series["progress"]["updated"]}，由 `tools/season_check.py` 自动回写。全季配置见 `season/config.json`。', '',
      '## 总览', '', '| 类别 | 单元数 | 爻卡已通过 | 合格剧本 | 旧稿 | 成片 |', '|---|---|---|---|---|---|']
 for k, v in by.items(): L.append(f'| {k} | {v["总"]} | {v["卡"]} | {v["剧本"]} | {v["旧稿"]} | {v["成片"]} |')
 pr = series['progress']
-L += ['', f"爻卡 {pr['cards']['total']} / 386 张：草稿 {cnt['draft']}、退回 {cnt['rework']}、交叉审通过 {cnt['ai-approved']}、人工抽审通过 {cnt['approved']}。",
+L += ['', f"爻卡 {pr['cards']['total']} / 386 张：草稿 {cnt['draft']}、退回 {cnt['rework']}、第一轮通过 {cnt['ai-approved']}、双盲审通过 {cnt['approved']}。",
       f"短视频：合格剧本 {pr['scripts_ok']} 集，旧稿 {pr['scripts_legacy']} 集（建卡前所写，待用卡片重写），已出片 {pr['videos']} / {len(series['episodes_short'])} 集。", '',
       '## 逐集', '', '| 集 | 卦 · 爻 | 爻卡 | 剧本 | 成片 | 时长 | 发布文案 |', '|---|---|---|---|---|---|---|']
 for eid, nm, cs, st, hv, secs, pub in rows:
@@ -169,5 +169,5 @@ if args.sheet:
 for x in notes: print('NOTE ', x)
 for x in problems: print('FAIL ', x)
 print(f'\n检查 {len(rows)} 条逐爻集：{"全部一致" if not problems else f"{len(problems)} 处不一致"}')
-print(f"进度：爻卡 {pr['cards']['total']}/386（交叉审通过 {cnt['ai-approved']}，人工抽审 {cnt['approved']}）；合格剧本 {pr['scripts_ok']}，旧稿 {pr['scripts_legacy']}；已出片 {pr['videos']}；台账已写 season/PROGRESS.md")
+print(f"进度：爻卡 {pr['cards']['total']}/386（第一轮 {cnt['ai-approved']}，双盲审 {cnt['approved']}）；合格剧本 {pr['scripts_ok']}，旧稿 {pr['scripts_legacy']}；已出片 {pr['videos']}；台账已写 season/PROGRESS.md")
 sys.exit(1 if problems else 0)

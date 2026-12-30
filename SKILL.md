@@ -4,7 +4,7 @@ description: "做易经视频、周易视频、讲一爻、讲一卦、八卦 3D
 tags: [周易, 易经, 国学, 短视频, Remotion, three.js, 抖音, 爻卡, edge-tts, 全书]
 metadata:
   tags: yijing, 周易, 易经, remotion, three.js, video, 3d, 国学, 八卦, 爻辞, 易传, 爻卡
-  version: "2.4.0"
+  version: "2.4.1"
 ---
 
 # 易经全书视频（Remotion + three.js）
@@ -18,7 +18,8 @@ metadata:
 |---|---|---|
 | 补或重建经传数据表 | 1 资料层 | `tools/build_yizhuan.py` |
 | 给某一爻建卡 | 1 资料层 | `tools/build_cards.py` → [references/card-guide.md](references/card-guide.md) |
-| 爻卡交叉审、人工抽审 | 1 资料层 | `tools/review_cards.py`（提示词模板 `references/card-review-prompt.md`，由脚本填好卡号后派子代理） |
+| 爻卡两轮独立盲审（写卡之后） | 1 资料层 | `tools/review_cards.py`（两份提示词模板 `references/card-review-prompt.md`、`card-review-prompt-2.md`） |
+| 抽审页（可选：想看卡时用） | 1 资料层 | `tools/review_page.py` |
 | 改了任何脚本或组件之后 | 全部 | `tools/selftest.py` |
 | 生成发布文案（标题、简介、话题、署名） | 4 季控层 | `tools/make_publish.py` |
 | 审片：对着每场画面写意见 | 4 季控层 | `tools/review_sheet.py` |
@@ -121,9 +122,9 @@ python <技能>/tools/build_cards.py 3 1-6      # 屯卦六爻的原始材料包
 
 1. **机器验收**：`python <技能>/tools/verify_cards.py` 逐条回查引文（必须逐字来自材料包）和字段硬规则，不过的退回重压。
 2. **独立 AI 交叉审**：`python <技能>/tools/review_cards.py plan` 生成提示词，派一个**没参与写卡**的子代理去审；审完 `review_cards.py apply` 回写，有严重问题的卡退回（`review_cards.py rework <卡号>` 生成重做提示词），通过的标 `ai-approved`。
-3. **人工抽审**：每卦抽 1 张（约 3 分钟），没问题就 `review_cards.py approve <卡号>`。
+3. **第二轮独立盲审**：`review_cards.py plan --round 2` 换成考据员角色（只查卡片的话对不对得上它引的原文），再派一个**没写卡、也没审过第一轮**的子代理；`apply --round 2` 回写，通过的标 `approved`。**两轮独立盲审都过才算放行。** 人工抽审是可选项（`review_page.py --open` 随时可看），不是放行条件。
 
-**没通过交叉审的卡不写剧本**——`season_check.py` 会拦。
+**没通过两轮盲审的卡不写剧本**——`season_check.py` 会拦（只认 `ai-approved` 以上的状态）。
 
 ### 2. 准备渲染工程（每个机器一次，之后一直复用）
 
@@ -252,5 +253,5 @@ python <技能>/tools/season_check.py D:\yijing-video --sheet 10   # 另出总�
 - 声音克隆暂不做。
 
 - 主线：抖音逐爻 386 集；长视频精讲线（74 集 + 传专题）复用同一批爻卡，待短视频线跑顺后从乾卦起周更。
-- 现状（2026-12-29）：第 0 期「打地基」完成；乾坤 14 张爻卡（含用九、用六）已通过机器验收与独立交叉审，待人工抽审；乾卦六集已用卡片重写出片（ep101–106），坤卦六集与首批其余 4 条仍是建卡前的旧稿，待用卡片重写。
+- 现状（2026-12-30）：乾坤 14 张爻卡（含用九、用六）通过机器验收与两轮独立盲审；乾、坤十二集全部用卡片按三种结构型重写出片（ep101–106、ep201–206）；首批其余 6 条仍是建卡前的旧稿。
 - 横屏版、封面、与发布技能的对接：暂不做。

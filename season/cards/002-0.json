@@ -96,9 +96,37 @@
   "材料包 excerpt 切入文言与屯卦，压卡时只取用六相关部分。"
  ],
  "review": {
-  "status": "ai-approved",
+  "status": "approved",
   "notes": "",
   "ai_issues": [],
-  "ai_reviewed_at": "2026-12-28"
+  "ai_reviewed_at": "2026-12-28",
+  "ai2_issues": [
+   {
+    "severity": "minor",
+    "field": "readings[3].gist",
+    "problem": "「六爻全变时」不在 quote 里。",
+    "evidence": "quote「盖阴柔而不能固守，变而为阳，则能永贞矣」"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[6].gist",
+    "problem": "「到极点必变阳，永贞就变得健而刚」不在 quote 里。",
+    "evidence": "quote「六为老阴。阴极不返。则太柔矣」"
+   },
+   {
+    "severity": "minor",
+    "field": "principles[1].basis",
+    "problem": "「始小人而终君子，故曰以大终」不在 readings 任何 quote 里；且「大」两读（risks[1]）未裁，原则只取来知德一读而未标。",
+    "evidence": "来知德 quote「阴极则变阳矣，但阴柔恐不能固守」"
+   },
+   {
+    "severity": "minor",
+    "field": "principles[2].basis",
+    "problem": "「永贞则健而阳」不在 readings 任何 quote 里。",
+    "evidence": "尚秉和 quote「六为老阴。阴极不返。则太柔矣」"
+   }
+  ],
+  "ai2_reviewed_at": "2026-12-30",
+  "rounds": 2
  }
 }

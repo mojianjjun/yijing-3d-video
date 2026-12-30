@@ -233,9 +233,49 @@
   "周易正义引「郑」云尧之末年四凶在朝，材料只写「郑」，未注全名。"
  ],
  "review": {
-  "status": "ai-approved",
+  "status": "approved",
   "notes": "",
   "ai_issues": [],
-  "ai_reviewed_at": "2026-12-28"
+  "ai_reviewed_at": "2026-12-28",
+  "ai2_issues": [
+   {
+    "severity": "minor",
+    "field": "readings[1].gist",
+    "problem": "「圣人有龙德居天位」不在 quote 里。",
+    "evidence": "quote「故天下利见此居王位之大人」"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[3].gist",
+    "problem": "「在下者利见的是上位大人」不在 quote 里，而「利见」方向正是 risks[1] 存疑点。",
+    "evidence": "quote「刚健中正以居尊位，如以圣人之德，居圣人之位」"
+   },
+   {
+    "severity": "minor",
+    "field": "principles[0].basis",
+    "problem": "「非用武者也」不在 readings 任何 quote 里。",
+    "evidence": "王弼 quote「夫位以德兴，德以位叙」"
+   },
+   {
+    "severity": "minor",
+    "field": "principles[2].basis",
+    "problem": "「守中而居下则元吉，谓守其分也」不在 readings 任何 quote 里。",
+    "evidence": "程颐 quote「圣人既得天位，则利见在下大徳之人」"
+   },
+   {
+    "severity": "minor",
+    "field": "boundary",
+    "problem": "边界说「这是对已坐上高位的人说的」，但原则[2]「别硬坐高位」正是对还没坐上去的人说的，边界把自家一条原则划到了适用范围外。",
+    "evidence": "boundary「这是对已坐上高位的人说的；还在潜龙阶段，先修炼本事」vs principles[2]「没有那个分量，坐上那个位置也接不住」"
+   },
+   {
+    "severity": "minor",
+    "field": "story_detail[11].note",
+    "problem": "「隆中」不在 quote 里，note 多出地点。",
+    "evidence": "quote「由是先主遂詣亮，凡三往，乃見。」"
+   }
+  ],
+  "ai2_reviewed_at": "2026-12-30",
+  "rounds": 2
  }
 }

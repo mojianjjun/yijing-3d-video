@@ -49,14 +49,14 @@ WARN 不阻塞出片，但成片后要处理：「口播 N 字建议不超过 30
 
 ## 爻卡状态看不懂 / 写了剧本却被 season_check 拦下
 
-`python <技能>/tools/review_cards.py status` 看每张卡的状态：`draft` 刚压出来还没审；`rework` 交叉审或人工发现严重问题退回了；`ai-approved` 交叉审通过；`approved` 人工抽审通过。
+`python <技能>/tools/review_cards.py status` 看每张卡的状态：`draft` 刚压出来还没审；`rework` 某一轮盲审退回了（`review.rework_round` 记是第几轮）；`ai-approved` 第一轮通过，还要走第二轮；`approved` 两轮独立盲审都过，可以写剧本。人工抽审是可选项，没有它也能放行。
 
 | 现象 | 怎么办 |
 |---|---|
 | 报「爻卡状态是「none / draft」，没通过交叉审不能写剧本」 | 先建卡、过机器验收和交叉审。这是方案的硬规矩，不要绕 |
 | 报「爻卡状态是「rework」」 | `review_cards.py rework <卡号>` 生成重做提示词，交回写卡的子代理 |
 | 剧本被标成「旧稿」 | 它在 `config.json` 的 `legacy_scripts` 里。用卡片重写并通过交叉审后，把 id 从那里移除 |
-| 交叉审提示词要怎么用 | `review_cards.py plan` 写出 `_review/prompt.md`，用 subagent 工具派一个新子代理，让它读这个文件并照做；它写完 `ai-review.json` 后运行 `apply` |
+| 交叉审提示词要怎么用 | 第一轮：`review_cards.py plan` 写出 `_review/prompt.md`，派一个没写卡的子代理，它写完 `ai-review.json` 后运行 `apply`。第二轮：`plan --round 2` 写出 `_review/prompt-r2.md`，再派一个**另一个**子代理（不许读第一轮结果），它写完 `ai-review-2.json` 后运行 `apply --round 2`。两轮都过才是 `approved` |
 
 ## 配音脚本报某个音色连续失败
 

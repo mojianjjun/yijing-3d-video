@@ -136,9 +136,37 @@
   "伊川易传、周易集注为无标点刻本，quote 标点为压卡所加；集注「知得知防」按上下文读作「知得而不知丧」，「防」字存疑。"
  ],
  "review": {
-  "status": "ai-approved",
+  "status": "approved",
   "notes": "",
   "ai_issues": [],
-  "ai_reviewed_at": "2026-12-28"
+  "ai_reviewed_at": "2026-12-28",
+  "ai2_issues": [
+   {
+    "severity": "minor",
+    "field": "readings[3].gist",
+    "problem": "「用九是筮得阳爻的通例」不在 quote 里，是补出的筮例定性。",
+    "evidence": "quote「盖六阳皆变，刚而能柔，吉之道也」只讲六阳皆变"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[6].gist",
+    "problem": "「九六占爻、七八占彖」不在 quote 里。",
+    "evidence": "quote「用九者。言遇九则动。遇七则不动」"
+   },
+   {
+    "severity": "minor",
+    "field": "principles[1].basis",
+    "problem": "朱熹此条是六阳皆变之占的筮例，而 risks[2] 标明「六爻全变」尚秉和斥为蔽、来知德另解，原则直接把筮例当处世原则，属义理化跳步。",
+    "evidence": "quote「盖六阳皆变，刚而能柔」vs 原则「刚健的人肯带上几分柔，路才走得远」"
+   },
+   {
+    "severity": "minor",
+    "field": "story_detail[2]",
+    "problem": "history 说王介甫想把用九系在亢龙之下，story_detail 却引《宋史》「三不足」，与用九无关；且《宋史》原文作「甚者谓天变不足畏…」，是史臣转述时人之评，note「王安石变法时说的」把转述当成直言。",
+    "evidence": "quote「天變不足畏，祖宗不足法，人言不足恤」vs note「王安石变法时说的三个不足」"
+   }
+  ],
+  "ai2_reviewed_at": "2026-12-30",
+  "rounds": 2
  }
 }

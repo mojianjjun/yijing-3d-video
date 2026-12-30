@@ -117,19 +117,19 @@
    "line": "魏帝曹髦欲讨司马昭，被其手下杀死"
   }
  ],
- "story_detail":  [
-   {
-     "person": "曹髦",
-     "book": "三国志",
-     "quote": "高貴鄉公諱髦字彥士文帝孫東海定王霖子也正始五年封郯縣高貴鄉公少好學夙成",
-     "note": "曹髦字彥士，文帝孫、東海定王霖之子，少好學早成"
-   },
-   {
-     "person": "曹髦",
-     "book": "三国志",
-     "quote": "高貴鄉公卒年二十",
-     "note": "曹髦（高貴鄉公）死時二十歲"
-   }
+ "story_detail": [
+  {
+   "person": "曹髦",
+   "book": "三国志",
+   "quote": "高貴鄉公諱髦字彥士文帝孫東海定王霖子也正始五年封郯縣高貴鄉公少好學夙成",
+   "note": "曹髦字彥士，文帝孫、東海定王霖之子，少好學早成"
+  },
+  {
+   "person": "曹髦",
+   "book": "三国志",
+   "quote": "高貴鄉公卒年二十",
+   "note": "曹髦（高貴鄉公）死時二十歲"
+  }
  ],
  "risks": [
   "「战」字两读根本对立：传统注读为战争、两伤；尚秉和读为交接和合，并明斥孔颖达、朱熹。卡内两说并存，未裁决。",
@@ -142,7 +142,7 @@
   "尚秉和引荀爽、九家、许慎、惠士奇等说法，均系转述，卡未单列。"
  ],
  "review": {
-  "status": "ai-approved",
+  "status": "approved",
   "notes": "",
   "ai_issues": [
    {
@@ -152,6 +152,40 @@
     "evidence": "材料包 modern.story 标题：「坤卦故事：曹髦交战司马昭，上六：龙战于野，其血玄黄。-周易-国学梦」"
    }
   ],
-  "ai_reviewed_at": "2026-12-28"
+  "ai_reviewed_at": "2026-12-28",
+  "ai2_issues": [
+   {
+    "severity": "minor",
+    "field": "readings[0].gist",
+    "problem": "「只好开战」不在 quote 里。",
+    "evidence": "quote「盛而不已，固阳之地，阳所不堪」"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[4].gist",
+    "problem": "「冯椅」不在卡片任何字段里，gist 自己加了人名。",
+    "evidence": "book「御纂周易折中」author「李光地等」quote「亢则阳必伐之，戒阴也」"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[5].gist",
+    "problem": "「这一爻是祸到终头」不在 quote 里。",
+    "evidence": "quote「坚氷至者，所以防龙战之祸于其始」"
+   },
+   {
+    "severity": "minor",
+    "field": "principles[1].basis",
+    "problem": "「折中引王弼注」没给原句，无法核。",
+    "evidence": "basis「来知德「防龙战之祸于其始」；折中引王弼注」"
+   },
+   {
+    "severity": "minor",
+    "field": "history[0]",
+    "problem": "曹髦作潜龙诗等情节仍是国学梦外部材料；上轮已提，未改。",
+    "evidence": "history[0].source「国学梦·坤卦故事」"
+   }
+  ],
+  "ai2_reviewed_at": "2026-12-30",
+  "rounds": 2
  }
 }

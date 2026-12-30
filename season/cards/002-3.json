@@ -113,19 +113,19 @@
    "line": "晉文公助周襄王復位，受命為伯"
   }
  ],
- "story_detail":  [
-   {
-     "person": "晉文公",
-     "book": "史记",
-     "quote": "昭公元年，晉文公敗楚於城濮，而會諸侯踐土，朝周，天子使晉稱伯。",
-     "note": "晉文公在城濮打敗楚國，踐土會諸侯，周天子命他為霸主"
-   },
-   {
-     "person": "晉文公",
-     "book": "史记",
-     "quote": "重耳曰：「即不得已，與君王以兵車會平原廣澤，請辟王三舍。」",
-     "note": "流亡時重耳對楚成王許諾：兩軍相遇，先退避三舍"
-   }
+ "story_detail": [
+  {
+   "person": "晉文公",
+   "book": "史记",
+   "quote": "昭公元年，晉文公敗楚於城濮，而會諸侯踐土，朝周，天子使晉稱伯。",
+   "note": "晉文公在城濮打敗楚國，踐土會諸侯，周天子命他為霸主"
+  },
+  {
+   "person": "晉文公",
+   "book": "史记",
+   "quote": "重耳曰：「即不得已，與君王以兵車會平原廣澤，請辟王三舍。」",
+   "note": "流亡時重耳對楚成王許諾：兩軍相遇，先退避三舍"
+  }
  ],
  "risks": [
   "程颐「三居下之上，得位者也」与程序算出的「不当位」口径不同，程颐似指有职位而非爻位当位。",
@@ -135,7 +135,7 @@
   "正义材料包切得过长，带进了六四至用六注文，本卡只取六三部分。"
  ],
  "review": {
-  "status": "ai-approved",
+  "status": "approved",
   "notes": "",
   "ai_issues": [
    {
@@ -145,6 +145,46 @@
     "evidence": "材料包 modern.story 标题：「坤卦故事：晋文匡王成霸业，六三：含章可贞。或从王事，-周易-国学梦」"
    }
   ],
-  "ai_reviewed_at": "2026-12-28"
+  "ai_reviewed_at": "2026-12-28",
+  "ai2_issues": [
+   {
+    "severity": "minor",
+    "field": "readings[0].gist",
+    "problem": "「含美待命」中「含美」不在 quote 里。",
+    "evidence": "quote「不为事始，须唱乃应，待命乃发」"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[3].gist",
+    "problem": "「不会一直藏，时机到就出而事上」不在 quote 里。",
+    "evidence": "quote「六阴三阳，内含章美，可贞以守」"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[4].gist",
+    "problem": "「有终是把自己的职分做到底」不在 quote 里。",
+    "evidence": "quote「持美以归于君，不居其成功也」"
+   },
+   {
+    "severity": "minor",
+    "field": "story_detail[0]",
+    "problem": "quote 含「昭公元年」，note 没说明是哪位昭公；晋文公城濮之战在鲁僖公二十八年，读者容易误当成晋文公即位元年，建议注明是追叙。",
+    "evidence": "quote「昭公元年，晉文公敗楚於城濮」vs note「晉文公在城濮打敗楚國」"
+   },
+   {
+    "severity": "minor",
+    "field": "story_detail[1].note",
+    "problem": "「楚成王」不在 quote 里，note 多出人名。",
+    "evidence": "quote「重耳曰：「即不得已，與君王以兵車會平原廣澤，請辟王三舍。」」"
+   },
+   {
+    "severity": "minor",
+    "field": "modern_gist",
+    "problem": "「既利人也利己」六家读法都没有，看点也未标是国学梦之说。",
+    "evidence": "王弼 quote「待命乃发」、程颐 quote「有善则归之于君」，均无「利己」"
+   }
+  ],
+  "ai2_reviewed_at": "2026-12-30",
+  "rounds": 2
  }
 }

@@ -112,7 +112,7 @@
   "history 为空：六家注文对该爻未讲具体人物故事（仅折中案提到尧舜禹危微之儆，非叙事）；国学梦页有晋献公、骊姬故事，可按版权规则改写使用。"
  ],
  "review": {
-  "status": "ai-approved",
+  "status": "approved",
   "notes": "",
   "ai_issues": [
    {
@@ -128,6 +128,34 @@
     "evidence": "御纂周易折中案：「诚使在人身者，心官为主，而百体从令。在人伦者，君父与夫之道行，而臣子妻妾听命焉。则阴乃与阳合德者，而何恶于阴哉……有以化之，斯不必抑之矣」"
    }
   ],
-  "ai_reviewed_at": "2026-12-28"
+  "ai_reviewed_at": "2026-12-28",
+  "ai2_issues": [
+   {
+    "severity": "minor",
+    "field": "readings[0].gist",
+    "problem": "「所以要防微」是白话加的推论，王弼 quote 只讲阴道积渐；上轮已提，未改。",
+    "evidence": "quote「阴之为道，本於卑弱而后积著者也」"
+   },
+   {
+    "severity": "minor",
+    "field": "principles[2].line",
+    "problem": "「下面的人心先理顺了」与折中案「臣子妻妾听命于君父、百体从令于心官」不对应；上轮已提，未改。",
+    "evidence": "quote「有以化之，斯不必抑之矣」"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[3].gist",
+    "problem": "「故须谨微」不在 quote 里。",
+    "evidence": "quote「其端甚微，而其势必盛」"
+   },
+   {
+    "severity": "minor",
+    "field": "modern_gist",
+    "problem": "卜偃、史苏劝谏等情节在卡片里没有任何 story_detail 原文，看点细节无卡内依据。",
+    "evidence": "history 为空、story_candidates 为空；modern_gist「卜偃史苏占得凶兆、史苏用履霜坚冰劝谏都不听」"
+   }
+  ],
+  "ai2_reviewed_at": "2026-12-30",
+  "rounds": 2
  }
 }

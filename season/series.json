@@ -5,7 +5,7 @@
  "rules": {
   "short": "逐爻主线：ep{卦序}{爻序两位}；卦辞、彖传、大象并入该卦初爻集；小象随爻",
   "long": "精讲线：L{卦序三位} 每卦一集；文言 LW，系辞 LX1 / LX2 每 12 句一集，说卦 LS、序卦 LU、杂卦 LZ",
-  "status": "card: none / draft 已建卡未审 / rework 退回重做 / ai-approved 交叉审通过 / approved 人工抽审通过；script: legacy 建卡前旧稿 / script；video: video"
+  "status": "card: none / draft 已建卡未审 / rework 退回重做 / ai-approved 交叉审通过 / approved 两轮独立盲审通过；script: legacy 建卡前旧稿 / script；video: video"
  },
  "counts": {
   "units": 1434,
@@ -8852,7 +8852,7 @@
    "short_ep": "ep101",
    "long_ep": "L001",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -8866,7 +8866,7 @@
    "short_ep": "ep101",
    "long_ep": "L001",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -8881,7 +8881,7 @@
    "short_ep": "ep102",
    "long_ep": "L001",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -8895,7 +8895,7 @@
    "short_ep": "ep102",
    "long_ep": "L001",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -8910,7 +8910,7 @@
    "short_ep": "ep103",
    "long_ep": "L001",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -8924,7 +8924,7 @@
    "short_ep": "ep103",
    "long_ep": "L001",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -8939,7 +8939,7 @@
    "short_ep": "ep104",
    "long_ep": "L001",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -8953,7 +8953,7 @@
    "short_ep": "ep104",
    "long_ep": "L001",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -8968,7 +8968,7 @@
    "short_ep": "ep105",
    "long_ep": "L001",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -8982,7 +8982,7 @@
    "short_ep": "ep105",
    "long_ep": "L001",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -8997,7 +8997,7 @@
    "short_ep": "ep106",
    "long_ep": "L001",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -9011,7 +9011,7 @@
    "short_ep": "ep106",
    "long_ep": "L001",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -9195,7 +9195,7 @@
    "short_ep": "ep201",
    "long_ep": "L002",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -9209,7 +9209,7 @@
    "short_ep": "ep201",
    "long_ep": "L002",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -9224,7 +9224,7 @@
    "short_ep": "ep202",
    "long_ep": "L002",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -9238,7 +9238,7 @@
    "short_ep": "ep202",
    "long_ep": "L002",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -9253,7 +9253,7 @@
    "short_ep": "ep203",
    "long_ep": "L002",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -9267,7 +9267,7 @@
    "short_ep": "ep203",
    "long_ep": "L002",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -9282,7 +9282,7 @@
    "short_ep": "ep204",
    "long_ep": "L002",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -9296,7 +9296,7 @@
    "short_ep": "ep204",
    "long_ep": "L002",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -9311,7 +9311,7 @@
    "short_ep": "ep205",
    "long_ep": "L002",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -9325,7 +9325,7 @@
    "short_ep": "ep205",
    "long_ep": "L002",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -9340,7 +9340,7 @@
    "short_ep": "ep206",
    "long_ep": "L002",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -9354,7 +9354,7 @@
    "short_ep": "ep206",
    "long_ep": "L002",
    "status": {
-    "card": "ai-approved",
+    "card": "approved",
     "script": "script",
     "video": "video"
    }
@@ -29269,8 +29269,8 @@
    "total": 14,
    "draft": 0,
    "rework": 0,
-   "ai-approved": 14,
-   "approved": 0
+   "ai-approved": 0,
+   "approved": 14
   },
   "scripts_ok": 12,
   "scripts_legacy": 18,

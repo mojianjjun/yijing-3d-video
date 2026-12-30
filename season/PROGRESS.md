@@ -18,25 +18,25 @@
 | 序卦 | 95 | 0 | 0 | 0 | 0 |
 | 杂卦 | 52 | 0 | 0 | 0 | 0 |
 
-爻卡 14 / 386 张：草稿 0、退回 0、交叉审通过 14、人工抽审通过 0。
+爻卡 14 / 386 张：草稿 0、退回 0、第一轮通过 0、双盲审通过 14。
 短视频：合格剧本 12 集，旧稿 18 集（建卡前所写，待用卡片重写），已出片 12 / 386 集。
 
 ## 逐集
 
 | 集 | 卦 · 爻 | 爻卡 | 剧本 | 成片 | 时长 | 发布文案 |
 |---|---|---|---|---|---|---|
-| ep101 | 乾·初九 | ai-approved | script | 已出 | 41s | 已写 |
-| ep102 | 乾·九二 | ai-approved | script | 已出 | 38s | 已写 |
-| ep103 | 乾·九三 | ai-approved | script | 已出 | 39s | 已写 |
-| ep104 | 乾·九四 | ai-approved | script | 已出 | 33s | 已写 |
-| ep105 | 乾·九五 | ai-approved | script | 已出 | 31s | 已写 |
-| ep106 | 乾·上九 | ai-approved | script | 已出 | 32s | 已写 |
-| ep201 | 坤·初六 | ai-approved | script | 已出 | 38s | 已写 |
-| ep202 | 坤·六二 | ai-approved | script | 已出 | 37s | 已写 |
-| ep203 | 坤·六三 | ai-approved | script | 已出 | 39s | 已写 |
-| ep204 | 坤·六四 | ai-approved | script | 已出 | 44s | 已写 |
-| ep205 | 坤·六五 | ai-approved | script | 已出 | 42s | 已写 |
-| ep206 | 坤·上六 | ai-approved | script | 已出 | 42s | 已写 |
+| ep101 | 乾·初九 | approved | script | 已出 | 41s | 已写 |
+| ep102 | 乾·九二 | approved | script | 已出 | 38s | 已写 |
+| ep103 | 乾·九三 | approved | script | 已出 | 39s | 已写 |
+| ep104 | 乾·九四 | approved | script | 已出 | 33s | 已写 |
+| ep105 | 乾·九五 | approved | script | 已出 | 31s | 已写 |
+| ep106 | 乾·上九 | approved | script | 已出 | 32s | 已写 |
+| ep201 | 坤·初六 | approved | script | 已出 | 38s | 已写 |
+| ep202 | 坤·六二 | approved | script | 已出 | 37s | 已写 |
+| ep203 | 坤·六三 | approved | script | 已出 | 39s | 已写 |
+| ep204 | 坤·六四 | approved | script | 已出 | 44s | 已写 |
+| ep205 | 坤·六五 | approved | script | 已出 | 42s | 已写 |
+| ep206 | 坤·上六 | approved | script | 已出 | 42s | 已写 |
 | ep301 | 屯·初九 | none | 旧稿 | — | — | — |
 | ep302 | 屯·六二 | none | 旧稿 | — | — | — |
 | ep303 | 屯·六三 | none | 旧稿 | — | — | — |

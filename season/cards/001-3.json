@@ -109,26 +109,26 @@
   "line": "事情已经稳定、没有危险信号，还整天提心吊胆，那是内耗不是谨慎。"
  },
  "story_candidates": [
-   {
-    "person": "舜",
-    "line": "玄德升聞之時，日夕不懈而兢惕"
-   }
-  ],
-  "story_detail": [
-   {
-    "person": "舜",
-    "book": "史记",
-    "quote": "瞽叟愛後妻子，常欲殺舜，舜避逃；及有小過，則受罪。",
-    "note": "瞽叟常想杀舜，舜躲避，有小过就认罪"
-   },
-   {
-    "person": "舜",
-    "book": "史记",
-    "quote": "順事父及後母與弟，日以篤謹，匪有解。",
-    "note": "舜顺心事父、后母与弟，日日笃谨不懈"
-   }
-  ],
-  "risks": [
+  {
+   "person": "舜",
+   "line": "玄德升聞之時，日夕不懈而兢惕"
+  }
+ ],
+ "story_detail": [
+  {
+   "person": "舜",
+   "book": "史记",
+   "quote": "瞽叟愛後妻子，常欲殺舜，舜避逃；及有小過，則受罪。",
+   "note": "瞽叟常想杀舜，舜躲避，有小过就认罪"
+  },
+  {
+   "person": "舜",
+   "book": "史记",
+   "quote": "順事父及後母與弟，日以篤謹，匪有解。",
+   "note": "舜顺心事父、后母与弟，日日笃谨不懈"
+  }
+ ],
+ "risks": [
   "「若」训「如」还是作语辞，孔颖达自己存疑，材料未定",
   "伊川刻本「舜之德升闻」中间有一缺字，折中引作「玄德升闻」，卡片按折中读",
   "朱熹断句「夕惕若，厉无咎」与正义、程传「夕惕若厉，无咎」不同",
@@ -136,7 +136,7 @@
   "position 程序算「当位」，而王弼、来知德都说不中、过刚，当位与不中并存，卡片未解释二者关系"
  ],
  "review": {
-  "status": "ai-approved",
+  "status": "approved",
   "notes": "",
   "ai_issues": [
    {
@@ -146,6 +146,34 @@
     "evidence": "伊川易传：「日夕不懈而兢惕则虽处危地而无咎」；周易集注：「惕忧也」"
    }
   ],
-  "ai_reviewed_at": "2026-12-28"
+  "ai_reviewed_at": "2026-12-28",
+  "ai2_issues": [
+   {
+    "severity": "minor",
+    "field": "readings[1].gist",
+    "problem": "「训若为如」不在 quote 里。",
+    "evidence": "quote「言寻常忧惧，恒如倾危，乃得无咎」"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[2].gist",
+    "problem": "「舜玄德升闻、在下而君德已著」不在 quote 里。",
+    "evidence": "quote「日夕不懈而兢惕，则虽处危地而无咎」"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[5].gist",
+    "problem": "「过刚不中多凶」不在 quote 里。",
+    "evidence": "quote「以危道处危地，操心危，虑患深，则终于不危矣」"
+   },
+   {
+    "severity": "minor",
+    "field": "principles[1].title",
+    "problem": "标题仍是「晚上复盘」，与 line「到了晚上也照样警惕」口径不一，「复盘」是事后检查，「惕」是忧惧；上轮已提，未改。",
+    "evidence": "title「白天实干，晚上复盘」vs line「白天尽力做事，到了晚上也照样警惕」"
+   }
+  ],
+  "ai2_reviewed_at": "2026-12-30",
+  "rounds": 2
  }
 }

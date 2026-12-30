@@ -119,38 +119,38 @@
    "person": "夫子",
    "line": "教於洙泗，利益天下，有人君之德"
   },
-   {
-    "person": "舜",
-    "line": "田漁之時，其德已著"
-   }
-  ],
-  "story_detail": [
-   {
-    "person": "夫子",
-    "book": "史记",
-    "quote": "楚昭王興師迎孔子，然後得免。昭王將以書社地七百里封孔子。",
-    "note": "楚昭王派兵迎孔子，想封他七百里书社地"
-   },
-   {
-    "person": "夫子",
-    "book": "史记",
-    "quote": "求之至於此道，雖累千社，夫子不利也。",
-    "note": "冉有说千社之利，夫子也不为所动"
-   },
-   {
-    "person": "舜",
-    "book": "史记",
-    "quote": "舜耕歷山，漁雷澤，陶河濱，作什器於壽丘，就時於負夏。",
-    "note": "舜未显时在历山耕田、雷泽捕鱼、河滨制陶"
-   },
-   {
-    "person": "舜",
-    "book": "史记",
-    "quote": "嶽曰：「盲者子。父頑，母嚚，弟傲，能和以孝，烝烝治，不至姦。」",
-    "note": "四岳说舜父顽母嚚弟傲，他仍能以孝和"
-   }
-  ],
-  "risks": [
+  {
+   "person": "舜",
+   "line": "田漁之時，其德已著"
+  }
+ ],
+ "story_detail": [
+  {
+   "person": "夫子",
+   "book": "史记",
+   "quote": "楚昭王興師迎孔子，然後得免。昭王將以書社地七百里封孔子。",
+   "note": "楚昭王派兵迎孔子，想封他七百里书社地"
+  },
+  {
+   "person": "夫子",
+   "book": "史记",
+   "quote": "求之至於此道，雖累千社，夫子不利也。",
+   "note": "冉有说千社之利，夫子也不为所动"
+  },
+  {
+   "person": "舜",
+   "book": "史记",
+   "quote": "舜耕歷山，漁雷澤，陶河濱，作什器於壽丘，就時於負夏。",
+   "note": "舜未显时在历山耕田、雷泽捕鱼、河滨制陶"
+  },
+  {
+   "person": "舜",
+   "book": "史记",
+   "quote": "嶽曰：「盲者子。父頑，母嚚，弟傲，能和以孝，烝烝治，不至姦。」",
+   "note": "四岳说舜父顽母嚚弟傲，他仍能以孝和"
+  }
+ ],
+ "risks": [
   "「大人」指九二还是九五，王弼孔颖达与程颐、来知德相反，朱熹两存，未裁断",
   "程序算出「与九五无应」，而程颐说「乾坤纯体不分刚柔而以同德相应」，尚秉和又以「五无应」驳郑康成，应与不应口径不一",
   "周易折中一条是汇编，quote 出自郑康成而非李光地本人，卡片 book 仍按材料包写折中",
@@ -158,9 +158,55 @@
   "程传「大德之君九五也」与同条「以同德相应」是程颐应对无应的解释，是否自洽拿不准"
  ],
  "review": {
-  "status": "ai-approved",
+  "status": "approved",
   "notes": "",
   "ai_issues": [],
-  "ai_reviewed_at": "2026-12-28"
+  "ai_reviewed_at": "2026-12-28",
+  "ai2_issues": [
+   {
+    "severity": "minor",
+    "field": "readings[0].gist",
+    "problem": "「大人只在二、五」不在 quote 里。",
+    "evidence": "quote「德施周普，居中不偏，虽非君位，君之德也」"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[1].gist",
+    "problem": "「不是九五」不在 quote 里。",
+    "evidence": "quote「虽非君位而有君德，故天下众庶利见九二之“大人”」"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[3].gist",
+    "problem": "后半句「占者有见龙之德则利见九五」不在 quote 里。",
+    "evidence": "quote「九二虽未得位，而大人之德已着，常人不足以当之」"
+   },
+   {
+    "severity": "minor",
+    "field": "readings[5].gist",
+    "problem": "「阳刚中正、上应九五」中「上应九五」不在 quote 里，而「应与不应」正是 risks[1] 标的存疑点。",
+    "evidence": "quote「利见大人者，利见九五之君，以行其道也」"
+   },
+   {
+    "severity": "minor",
+    "field": "story_detail[1].note",
+    "problem": "quote 里没有说话人，note 写成「冉有说」，需回《史记》核说话者。",
+    "evidence": "quote「求之至於此道，雖累千社，夫子不利也。」"
+   },
+   {
+    "severity": "minor",
+    "field": "principles[2].basis",
+    "problem": "「以爻与占者相为主宾」不在 readings 任何 quote 里。",
+    "evidence": "朱熹 quote 只到「常人不足以当之」"
+   },
+   {
+    "severity": "minor",
+    "field": "boundary.line",
+    "problem": "「才华和名声反而会招祸」六家读法都没有这个后果，边界自己加了原文没有的判断。",
+    "evidence": "boundary「要提携你的人本身不正，才华和名声反而会招祸」"
+   }
+  ],
+  "ai2_reviewed_at": "2026-12-30",
+  "rounds": 2
  }
 }
