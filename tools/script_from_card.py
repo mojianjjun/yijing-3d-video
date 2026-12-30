@@ -49,6 +49,16 @@ for a in ids:
     suggest = 'failure' if any(fail_kw.search(s.get('line', '')) for s in card.get('story_candidates', [])) else 'debate'
     if args_structure: suggest = args_structure
     tpl = tpl.replace('{SKILL_DIR}', ROOT)      # 模板里不写绝对路径，生成时按本机位置填入
+    # 卦级规划：这一爻在六步里的位置、上一步是什么、建议结构型
+    plan_p = os.path.join(SEASON, 'plan', f'{int(cid[:3]):03d}.json')
+    if os.path.exists(plan_p):
+        pl = json.load(open(plan_p, encoding='utf-8')); k = int(cid[-1])
+        step = next((x for x in pl['steps'] if x['yao'] == k), None); prev = next((x for x in pl['steps'] if x['yao'] == k - 1), None) if k > 1 else None
+        plan_txt = f"「{pl['name']}」卦眼：{pl['eye']}\n本爻是第 {k} 步「{step['word'] if step else ''}」：{step['line'] if step else ''}" + (f"\n上一步是「{prev['word']}」：{prev['line']}" if prev else '') + f"\n下一卦为什么来：{pl['xugua']['why']}"
+        if plan_txt_structure := (pl.get('structure') or {}).get(k): suggest = plan_txt_structure if not args_structure else suggest
+    else:
+        plan_txt = '（这一卦还没有卦级规划，先不写 step；但正式放行前必须有规划）'
+    prompt = tpl.replace('{PLAN}', plan_txt)
     prompt = tpl.replace('{STRUCTURE}', {'misread': 'misread 反误读型', 'debate': 'debate 分歧型', 'failure': 'failure 反例型'}[suggest])
     prompt = prompt.replace('{HEX}', card['hex_name']).replace('{YAO}', card['yao_name']).replace('{EID}', eid).replace('{CID}', cid).replace('{K}', str(card['yao']))
     if eid in legacy: prompt += f'\n\n## 注意\n`{eid}` 目前登记为建卡前的旧稿，这次是用卡片重写。写完后由主控把它从旧稿清单移除。\n'

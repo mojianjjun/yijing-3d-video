@@ -13,6 +13,8 @@ export type Overlay = {
   vertical?: boolean; // 标题竖排（片头用），标题后自动加一条金色分隔线
   subtitle?: string; // 中字（赭金），如「乾為天」
   note?: string; // 小字（墨灰）
+  nextLabel?: string; // 收尾预告框的标签（繁体），来自卦级规划的下一步；不写则自动「下一爻 · 卦名 爻名」
+  nextText?: string; // 收尾预告框正文（繁体），卦级规划里下一步的白话；不写则自动取下一爻原文
   noteAfter?: number; // note 延迟出现的帧数，默认 52
   stamp?: boolean; // 是否盖朱砂大印（quote 场景用）
 };

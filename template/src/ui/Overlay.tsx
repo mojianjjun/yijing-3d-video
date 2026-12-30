@@ -69,7 +69,8 @@ export const OverlayView: React.FC<{ overlay: OverlaySpec; scene: Scene; scale?:
     const cur = getHexagram(scene.hexagram);
     const n = nextYao(cur.num, scene.yao);
     const nh = getHexagram(n.hexNum);
-    next = { label: `下一爻 · ${nh.name} ${yaoName(nh, n.yao)}`, text: getYao(nh, n.yao).text };
+    // 剧本可用 overlay.nextLabel / nextText 改写预告（来自卦级规划的「下一步」），不改就自动取下一爻原文
+    next = { label: (overlay.nextLabel as string) ?? `下一爻 · ${nh.name} ${yaoName(nh, n.yao)}`, text: (overlay.nextText as string) ?? getYao(nh, n.yao).text };
   }
 
   const blockTop = isBoundary ? L.boundaryTop : isQuote || isOutro || vertical || isHook || isStory || isCommentary ? L.textTop : L.textTopAlt;
@@ -212,6 +213,8 @@ export const OverlayView: React.FC<{ overlay: OverlaySpec; scene: Scene; scale?:
                   color: C.inkSoft,
                   letterSpacing: vertical ? 12 : isQuote || isOutro ? 6 : 8,
                   marginTop: vertical ? 22 : isQuote || isOutro ? 26 : 18,
+                  // 长爻辞（如屯六二「屯如邅如，乘馬班如……十年乃字」）必须换行，否则横向溢出到抖音遮挡区
+                  maxWidth: L.titleMax, width: '100%', margin: `${vertical ? 22 : isQuote || isOutro ? 26 : 18}px auto 0`, textAlign: 'center', lineHeight: 1.5,
                   ...r4,
                 }}
               >

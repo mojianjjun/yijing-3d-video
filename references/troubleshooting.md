@@ -27,6 +27,10 @@ WARN 不阻塞出片，但成片后要处理：「口播 N 字建议不超过 30
 - **某一个音色连续 5 次都失败、别的音色正常**：这个音色被微软下线了。2026-12-28 实测 `zh-CN-YunyeNeural`（云野）已不可用，引文声部改用 `zh-CN-YunyangNeural`（云扬）。排查办法：直接用 `edge_tts.Communicate('测试', 音色).save('_t.mp3')` 逐个试，能出文件的就可用。
 - **合成失败不会留半截文件**：脚本先写 `.part`，成功才改名。如果看到 `ffprobe: Invalid argument`，是旧版本留下的坏缓存，删掉 `public/audio/<集>/` 里那一个 mp3 再重跑。
 
+## 全季校验报「没有卦级规划 season/plan/00N.json」
+
+先 `python <技能>/tools/plan_hex.py new N` 生成骨架，把 `eye`、`steps`、`xugua.why`、`strong` 填上，`check N` 过了再写剧本。规划里的六步是整本书与单集之间的桥，别跳。
+
 ## 全季校验报「结构单一：连续三集都是 …」
 
 同一结构型连发三集观众会腻。换一种：卡片 `tension` 有两家对立就改分歧型，史例有败亡就改反例型；都不合适就把中间那集改回反误读型。`python tools/script_from_card.py --force --structure=debate ep105` 可以指定结构重新生成提示词。

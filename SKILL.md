@@ -4,7 +4,7 @@ description: "做易经视频、周易视频、讲一爻、讲一卦、八卦 3D
 tags: [周易, 易经, 国学, 短视频, Remotion, three.js, 抖音, 爻卡, edge-tts, 全书]
 metadata:
   tags: yijing, 周易, 易经, remotion, three.js, video, 3d, 国学, 八卦, 爻辞, 易传, 爻卡
-  version: "2.5.0"
+  version: "2.6.0"
 ---
 
 # 易经全书视频（Remotion + three.js）
@@ -17,6 +17,7 @@ metadata:
 | 你要做的事 | 去哪一层 | 入口 |
 |---|---|---|
 | 补或重建经传数据表 | 1 资料层 | `tools/build_yizhuan.py` |
+| **卦级规划**（卦眼、六爻递进、前后卦） | 1 资料层 | `tools/plan_hex.py new <卦号>` 生成骨架，填 `season/plan/<卦号>.json`；没规划的卦不能写剧本 |
 | 给某一爻建卡 | 1 资料层 | `tools/build_cards.py` → [references/card-guide.md](references/card-guide.md) |
 | 爻卡两轮独立盲审（写卡之后） | 1 资料层 | `tools/review_cards.py`（两份提示词模板 `references/card-review-prompt.md`、`card-review-prompt-2.md`） |
 | 抽审页（可选：想看卡时用） | 1 资料层 | `tools/review_page.py` |
@@ -51,7 +52,8 @@ yijing-3d-video/
 │  ├─ verify_cards.py          爻卡机器验收：引文逐字回查、字段硬规则
 │  ├─ review_cards.py          交叉审调度：plan → apply → approve / rework
 │  ├─ make_episode.py          一条命令出一集
-│  ├─ script_from_card.py      从爻卡生成「写剧本」提示词（前置条件由脚本守）
+│  ├─ plan_hex.py              卦级规划：骨架、校验；没规划的卦不能写剧本
+│  ├─ script_from_card.py      从爻卡生成「写剧本」提示词（带卦内第几步与上一步；前置条件由脚本守）
 │  ├─ story_detail.py          到正史刻本里定位史例细节（年龄、地点、原话），产出填卡材料
 │  ├─ safe_preview.py          安全区预览：成片叠上平台界面遮挡区
 │  ├─ make_publish.py          发布文案生成器
@@ -108,6 +110,15 @@ python <技能>/tools/make_episode.py ep301 --from-card  # 还没剧本：先生
 **结构变体**：抖音剧本顶层必须写 `structure`：`misread` 反误读型、`debate` 分歧型（两家对立，原话逐字取卡片）、`failure` 反例型（史例栽了）。`script_from_card.py` 按卡片给建议（史例有败亡 → 反例，否则分歧；分歧不值得讲可退回反误读）。全季校验查两条：连续三集不得同型，分歧型不得过半。
 
 **在哪运行**：下文凡 `<工程>/scripts/` 开头的命令都在**渲染工程根目录**下运行（默认 `D:\yijing-video`，可用环境变量 `YJ_PROJECT` 改），脚本源码在 `template/scripts/`，建工程时同步过去；`<技能>/tools/` 下的命令在任意目录都能跑。
+
+### 0. 卦级规划（每一卦第一次做时）
+
+```bash
+python <技能>/tools/plan_hex.py new 3 4        # 屯、蒙：按目录生成骨架（卦辞、彖、大象、序卦前后条、六爻递进占位）
+python <技能>/tools/plan_hex.py check 3 4       # 校验：卦眼、卦主、递进步数、强爻、序卦白话都填了
+```
+
+骨架里的 `eye`（卦眼一句话）、`steps`（六爻各一步：`word` 一个字、`line` 一句白话）、`xugua.why`（上一卦为什么走到这一卦）、`strong` / `weak`（哪些爻值得单出短视频）由 AI 填，依据是卦辞、彖传和该卦的爻卡。规划写好才建卡、写剧本：`script_from_card.py` 会把「这是第几步、上一步是什么、下一卦为什么来」写进提示词，剧本每场带 `step`、收尾预告用规划的下一步。
 
 ### 1. 建卡（每一爻第一次做时）
 
@@ -255,5 +266,5 @@ python <技能>/tools/season_check.py D:\yijing-video --sheet 10   # 另出总�
 - 声音克隆暂不做。
 
 - 主线：抖音逐爻 386 集；长视频精讲线（74 集 + 传专题）复用同一批爻卡，待短视频线跑顺后从乾卦起周更。
-- 现状（2026-12-30）：乾坤 14 张爻卡（含用九、用六）通过机器验收与两轮独立盲审；乾、坤十二集全部用卡片按三种结构型重写出片（ep101–106、ep201–206）；首批其余 6 条仍是建卡前的旧稿。
+- 现状（2026-12-30）：第一篇「天地之始」乾坤屯蒙四卦全部完成——26 张爻卡两轮独立盲审通过（含乾用九、坤用六），24 集短视频按三种结构型出片（ep101–106、201–206、301–306、401–406），篇首导览 ov01 出片（105 秒）。全书 11 篇，其余 10 篇按同一流程推进；精讲线（B 线）格式待做样板。
 - 横屏版、封面、与发布技能的对接：暂不做。

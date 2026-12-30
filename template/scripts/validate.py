@@ -122,7 +122,7 @@ def check_data() -> tuple[list[str], list[str]]:
 
 # ---------- 一集 ----------
 def texts_of(overlay: dict) -> list[tuple[str, str]]:
-    return [(k, overlay[k]) for k in ("title", "subtitle", "note", "kicker", "tag") if isinstance(overlay.get(k), str) and overlay[k]]
+    return [(k, overlay[k]) for k in ("title", "subtitle", "note", "kicker", "tag", "nextLabel", "nextText") if isinstance(overlay.get(k), str) and overlay[k]]
 
 
 def check_episode(ep: dict, filename: str = "") -> tuple[list[str], list[str]]:
@@ -142,7 +142,7 @@ def check_episode(ep: dict, filename: str = "") -> tuple[list[str], list[str]]:
 
     scenes = ep.get("scenes") or []
     if not 3 <= len(scenes) <= 8:
-        warns.append(f"场景数 {len(scenes)}，建议 3–8 个")
+        if not (ep.get("kind") == "overview" and len(scenes) <= 16): warns.append(f"场景数 {len(scenes)}，建议 3–8 个（导览 kind=overview 可到 16）")
     pace = ep.get("pace", "classic")
     if pace not in PACES:
         errors.append(f"未知 pace「{pace}」，可选 classic / douyin")
@@ -280,6 +280,13 @@ def check_episode(ep: dict, filename: str = "") -> tuple[list[str], list[str]]:
 
     if 0 < total < 20 or total > 120:
         warns.append(f"各场景最短时长合计 {total:.0f} 秒，建议全片 30–90 秒")
+    # 全书感：抖音剧本每场带 step（卦内第几步，如「第三步 · 惕」），收尾带 callback（接上一爻哪句话）
+    if ep.get("pace", "classic") == "douyin":
+        if not any(isinstance(sc.get("step"), str) and sc.get("step") for sc in ep.get("scenes", [])):
+            warns.append('没有任何场景写 step（卦内第几步，来自 season/plan/<卦>.json 的 steps）')
+    for i, sc in enumerate(ep.get("scenes", []), 1):
+        if "step" in sc and not isinstance(sc["step"], str): warns.append(f'第{i}场 step 应是字符串')
+        if "callback" in sc and not isinstance(sc["callback"], str): warns.append(f'第{i}场 callback 应是字符串')
     # 结构型：抖音剧本顶层必须写明，三选一；全季校验另查连续三集不得同型、分歧型不得过半
     if ep.get("pace", "classic") == "douyin" and ep.get("structure") not in ("misread", "debate", "failure"):
         warns.append('顶层缺 structure 或值不合法：misread 反误读 / debate 分歧 / failure 反例，三选一')

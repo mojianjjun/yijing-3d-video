@@ -8,6 +8,9 @@
 |---|---|---|
 | `id` | string | 集 ID，如 `ep001`。必须与文件名一致；决定音频目录与输出文件名 |
 | `title` | string? | 仅作备注 |
+| `kind` | `'overview'` | 导览集（篇首、上下经、全书总览）：1–3 分钟，场景可到 16 个，不受抖音 3–8 场限制；不写 structure / step |
+| `step` | string | 抖音每集至少一场写：卦内第几步，如「第三步 · 惕」，来自 `season/plan/<卦>.json` 的 `steps` |
+| `callback` | string? | 接上一爻的话，初爻不写 |
 | `structure` | `'misread'` \| `'debate'` \| `'failure'` | 抖音剧本必填。反误读型：处境 + 一家读法 → 史例；分歧型：甲说 → 乙说 → 落到处境，两家原话逐字取卡片 `readings`；反例型：史例栽了 → 哪一步错了。全季校验：连续三集不得同型，分歧型不得过半 |
 | `engine` | string? | 配音引擎：`edge`（默认，需联网）或 `kokoro`（本地离线，音色写编号如 `zm_009`） |
 | `voice` | string? | 音色，默认 `zh-CN-YunjianNeural`。备选：`zh-CN-YunyangNeural`（云扬，沉稳，引文声部默认用它；原推荐的 Yunye 已被下线）、`zh-CN-YunxiNeural`（年轻）、`zh-CN-XiaoxiaoNeural`（女） |
@@ -188,6 +191,7 @@
 | `titleSize` | number? | 覆盖默认字号。标题超过 12 字时务必设小 |
 | `vertical` | boolean? | 标题竖排，后面自动加一条金色分隔线（片头用） |
 | `subtitle` | string? | 中字赭金，如「乾為天」；竖排模式下不显示 |
+| `nextLabel` / `nextText` | string? | 收尾预告框的标签与正文（繁体），来自卦级规划的下一步；不写则自动取下一爻原文 |
 | `note` | string? | 小字墨灰。场景有 `yao` 且写了 title 时，默认取爻辞 |
 | `noteAfter` | number? | note 延迟帧数，默认 52 |
 | `stamp` | boolean? | 右侧盖朱砂大印「易經」，弹簧动画 |

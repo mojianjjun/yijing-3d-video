@@ -130,22 +130,54 @@ u_by_id = {u['id']: u for u in units}
 for u in units:
     if u.get('short_ep'): assert u['id'] in episodes_s[u['short_ep']]['units'] or u['kind'] in ('guaci', 'tuan', 'daxiang', 'xiaoxiang'), u['id']
 
+# —— 篇章与全书导览（依据 season/plan/全书总规划.md；篇章按《序卦传》的转折切）——
+CHAPTERS = [('一', '天地之始', [1, 2, 3, 4]), ('二', '争与合', [5, 6, 7, 8, 9, 10]), ('三', '通塞之际', [11, 12, 13, 14, 15, 16]),
+            ('四', '坏与修', [17, 18, 19, 20, 21, 22, 23, 24]), ('五', '养与过', [25, 26, 27, 28, 29, 30]),
+            ('六', '人伦之始', [31, 32, 33, 34, 35, 36]), ('七', '家与乖', [37, 38, 39, 40]), ('八', '损益决遇', [41, 42, 43, 44, 45, 46]),
+            ('九', '困井革鼎', [47, 48, 49, 50, 51, 52]), ('十', '进归丰旅', [53, 54, 55, 56, 57, 58]), ('十一', '终而复始', [59, 60, 61, 62, 63, 64])]
+assert sorted(h for _, _, hs in CHAPTERS for h in hs) == list(range(1, 65)), '篇章没有不重不漏地覆盖 64 卦'
+lu_units = sorted([u for u in units if u['kind'] == 'xugua'], key=lambda u: u['index'])
+def lu_start(h):
+    if h in (1, 2): return 0
+    if h == 31: return next(i for i, u in enumerate(lu_units) if u['id'] == 'lu-045')   # 下经起首「有天地然後有萬物…」就是咸的序卦条，原文无「受之以《咸》」
+    nm = HEX[h]['name']          # 卦名全名（噬嗑、同人、既濟都不是单字）
+    hit = [i for i, u in enumerate(lu_units) if f'受之以《{nm}》' in u['text']] or [i for i, u in enumerate(lu_units) if f'《{nm}》' in u['text']]
+    return hit[0] if hit else None
+chapters, overviews = [], []
+for ci, (num, name, hs) in enumerate(CHAPTERS):
+    def bound(i):                                   # 本篇起点：本篇首卦的序卦条；找不到（如咸，原文无「受之以咸」）就取上一篇终点之后
+        v = lu_start(CHAPTERS[i][2][0]); return v if v is not None else (bound(i - 1) + 0 if i else 0)
+    starts = [lu_start(hs_[0]) for _, _, hs_ in CHAPTERS]
+    for i in range(len(starts) - 1, -1, -1):        # 从后往前补 None：等于后一篇起点（最后一篇用总长度）
+        if starts[i] is None: starts[i] = starts[i + 1] if i + 1 < len(starts) else len(lu_units)
+    for i in range(1, len(starts)):                 # 再从前往后保证单调：起点不得早于上一篇起点
+        starts[i] = max(starts[i], starts[i - 1])
+    start = starts[ci]; end = starts[ci + 1] if ci + 1 < len(CHAPTERS) else len(lu_units)
+    chapters.append({'num': num, 'name': name, 'hexes': hs, 'part': '上经' if hs[0] <= 30 else '下经',
+                     'xugua_units': [u['id'] for u in lu_units[start:end]], 'overview': f'OV-{ci + 1:02d}'})
+    overviews.append({'id': f'OV-{ci + 1:02d}', 'kind': 'overview', 'chapter': num, 'name': f'第{num}篇 · {name}', 'minutes': '2–3', 'status': new_status()})
+overviews = [{'id': 'OV-ALL', 'kind': 'overview', 'chapter': None, 'name': '全书总览 · 64 卦是一张什么图', 'minutes': '3', 'status': new_status()},
+             {'id': 'OV-UP', 'kind': 'overview', 'chapter': '上经', 'name': '上经 · 天地与秩序', 'minutes': '2', 'status': new_status()},
+             {'id': 'OV-DOWN', 'kind': 'overview', 'chapter': '下经', 'name': '下经 · 人与关系', 'minutes': '2', 'status': new_status()}] + overviews
+
 os.makedirs(OUT, exist_ok=True)
 series = {
     'title': '《周易》全书视频 · 总目录',
-    'version': 1,
+    'version': 2,
     'generated_by': 'tools/build_series.py',
     'rules': {
         'short': '逐爻主线：ep{卦序}{爻序两位}；卦辞、彖传、大象并入该卦初爻集；小象随爻',
         'long': '精讲线：L{卦序三位} 每卦一集；文言 LW，系辞 LX1 / LX2 每 12 句一集，说卦 LS、序卦 LU、杂卦 LZ',
+        'overview': '全书导览：OV-ALL 总览、OV-UP / OV-DOWN 上下经、OV-01…11 篇首，1–3 分钟，内容来自 season/plan/；序卦传专题按篇拆，每篇一集，归该篇导览之后',
         'status': 'none 未开始 / card 已建爻卡 / script 已写剧本 / video 已出片',
     },
     'counts': {
         'units': len(units), 'guaci': 64, 'yao': sum(1 for u in units if u['kind'] == 'yao'), 'tuan': 64, 'daxiang': 64,
         'xiaoxiang': sum(1 for u in units if u['kind'] == 'xiaoxiang'), 'wenyan': sum(1 for u in units if u['kind'] == 'wenyan'),
-        'short_episodes': len(episodes_s), 'long_episodes': len(episodes_l),
+        'short_episodes': len(episodes_s), 'long_episodes': len(episodes_l), 'overviews': len(overviews), 'chapters': len(chapters),
     },
-    'episodes_short': list(episodes_s.values()), 'episodes_long': list(episodes_l.values()), 'units': units,
+    'episodes_short': list(episodes_s.values()), 'episodes_long': list(episodes_l.values()), 'episodes_overview': overviews,
+    'chapters': chapters, 'units': units,
 }
 json.dump(series, open(os.path.join(OUT, 'series.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 json.dump({'_说明': '《周易》全季共用卦表：64 卦的上下卦、错卦、综卦、六爻。各集从这里取卦信息，不要各写各的。', 'hexagrams': [HEX[n]['cast'] for n in range(1, 65)]},
@@ -155,5 +187,6 @@ c = series['counts']
 print(f"单元 {c['units']}：卦辞 {c['guaci']}、爻 {c['yao']}、彖 {c['tuan']}、大象 {c['daxiang']}、小象 {c['xiaoxiang']}、文言 {c['wenyan']}、"
       f"系辞及三卦 {sum(1 for u in units if u['kind'] in PARTS)}")
 print(f"短视频 {c['short_episodes']} 集（386 爻）；长视频 {c['long_episodes']} 集（64 卦 + 文言 2 + " + '、'.join(f"{k} {(len(PARTS[k]['sentences']) - 1) // 12 + 1 if k.startswith('xici') else 1}" for k in PARTS) + '）')
+print(f"篇章 {c['chapters']}，导览 {c['overviews']} 集；各篇序卦传单元数：" + ' '.join(f"{ch['num']}:{len(ch['xugua_units'])}" for ch in chapters))
 print('错综卦全部可解析：', all(HEX[n]['cast']['cuo'] and HEX[n]['cast']['zong'] for n in HEX))
 print('样例：', json.dumps(HEX[3]['cast'], ensure_ascii=False))

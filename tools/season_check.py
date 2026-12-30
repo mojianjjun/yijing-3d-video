@@ -75,6 +75,9 @@ for f in sorted(glob.glob(os.path.join(P, 'content', '*.json'))):
     if ep.get('pace') != S['pace']: out.append(f'节奏 {ep.get("pace")} ≠ 全季 {S["pace"]}')
     if ep.get('pace') == 'douyin' and ep.get('structure') not in ('misread', 'debate', 'failure') and eid not in LEGACY:
         out.append('顶层缺 structure 或值不合法（misread / debate / failure）')
+    # 全书感：该卦的规划必须存在且过校验，剧本才知道自己在篇里的位置
+    plan_p = os.path.join(SEASON, 'plan', f'{hx:03d}.json')
+    if eid not in LEGACY and not os.path.exists(plan_p): out.append(f'没有卦级规划 season/plan/{hx:03d}.json（python tools/plan_hex.py new {hx} 后填 eye / steps）')
     STRUCT[eid] = ep.get('structure')
     if ep.get('voice') and ep['voice'] != S['voice']: out.append(f'旁白 {ep["voice"]} ≠ 全季 {S["voice"]}')
     for i, s in enumerate(ep['scenes'], 1):
