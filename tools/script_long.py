@@ -14,7 +14,8 @@
 """
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.path.join(HERE, '..'))
-SEASON = os.path.join(ROOT, 'season'); P = os.path.join(ROOT, '..', '..', '..', '..', 'yijing-video') if False else r'D:\yijing-video'
+SEASON = os.path.join(ROOT, 'season')
+P = os.environ.get('YJ_PROJECT') or r'D:\yijing-video'      # 常驻工程：环境变量 YJ_PROJECT 优先，其余脚本同此约定
 argv = sys.argv[1:]; force = '--force' in argv; hs = [int(a) for a in argv if a.isdigit()]
 if not hs: print(__doc__); sys.exit(1)
 series = json.load(open(os.path.join(SEASON, 'series.json'), encoding='utf-8')); U = {u['id']: u for u in series['units']}

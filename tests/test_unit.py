@@ -13,6 +13,7 @@ import validate as V
 import check as CK
 import selftest as ST
 import story_detail as SD
+import verify_cards as VC
 
 class Norm(unittest.TestCase):
     def test_variant_merge(self):
@@ -77,6 +78,19 @@ class StoryDetail(unittest.TestCase):
         SD.flat = lambda book: [('x_100.txt', text)]
         picked = SD.find('史记', '舜', limit=4)
         self.assertTrue(all(not (p[1] == q[1] and abs(p[2] - q[2]) < 200) for i, p in enumerate(picked) for q in picked[i + 1:]))
+
+class BasisQuotes(unittest.TestCase):
+    def card(self): return {'readings': [{'quote': '居中得正，极於地质'}], 'story_detail': [{'quote': '凡三往，乃見'}]}
+    def test_in_card_ok(self):
+        self.assertEqual(VC.missing_basis_quotes(self.card(), '原则「x」', '王弼「居中得正」'), [])
+        self.assertEqual(VC.missing_basis_quotes(self.card(), '原则「x」', '《史记》「凡三往，乃見」'), [])
+    def test_in_jing_ok(self):
+        self.assertEqual(VC.missing_basis_quotes(self.card(), '原则「x」', '《文言》「潜龙勿用，下也」'), [])          # 经传全文算卡内出处
+    def test_missing_fails(self):
+        bad = VC.missing_basis_quotes(self.card(), '原则「x」', '程颐「刑罚立而后教化行」')
+        self.assertEqual(len(bad), 1); self.assertIn('刑罚立而后教化行', bad[0])
+    def test_ellipsis_pieces(self):
+        self.assertEqual(len(VC.missing_basis_quotes(self.card(), '原则「x」', '王弼「居中得正……此句经传所无」')), 1)   # 省略号拆开后后一段不在
 
 class Data(unittest.TestCase):
     def test_platform_safe_zone(self):

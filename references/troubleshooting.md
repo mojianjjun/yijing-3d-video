@@ -27,6 +27,14 @@ WARN 不阻塞出片，但成片后要处理：「口播 N 字建议不超过 30
 - **某一个音色连续 5 次都失败、别的音色正常**：这个音色被微软下线了。2026-12-28 实测 `zh-CN-YunyeNeural`（云野）已不可用，引文声部改用 `zh-CN-YunyangNeural`（云扬）。排查办法：直接用 `edge_tts.Communicate('测试', 音色).save('_t.mp3')` 逐个试，能出文件的就可用。
 - **合成失败不会留半截文件**：脚本先写 `.part`，成功才改名。如果看到 `ffprobe: Invalid argument`，是旧版本留下的坏缓存，删掉 `public/audio/<集>/` 里那一个 mp3 再重跑。
 
+| 验收报「依据引文不在本卡读法或经传里」
+
+原则或边界的 `basis` 里「」引的句子，在本卡 `readings` 的 quote、`story_detail` 的 quote、经传全文里都找不到。两种改法：把引文换成本卡 readings 里能支撑这条原则的句子（优先）；或把对应 reading 的 quote 换成材料包里那句（≤ 30 字，逐字）。都没有就改成不带引号的概括并注明出处。
+
+| 批量出片报「失败 N 集」但日志正常 |
+
+旧版 `Start-Process` 不缓存句柄读不到退出码，已修；每集日志在 `out/_<id>.log`、`out/_<id>.out`，看 `✗` 行。
+
 ## 全季校验报「没有卦级规划 season/plan/00N.json」
 
 先 `python <技能>/tools/plan_hex.py new N` 生成骨架，把 `eye`、`steps`、`xugua.why`、`strong` 填上，`check N` 过了再写剧本。规划里的六步是整本书与单集之间的桥，别跳。

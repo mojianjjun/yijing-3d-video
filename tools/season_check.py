@@ -32,7 +32,7 @@ KIND_CN = {'guaci': '卦辞', 'yao': '爻辞', 'tuan': '彖传', 'daxiang': '大
 OK_CARD = ('ai-approved', 'approved')
 
 ap = argparse.ArgumentParser()
-ap.add_argument('project', nargs='?', default=r'D:\yijing-video')
+ap.add_argument('project', nargs='?', default=os.environ.get('YJ_PROJECT') or r'D:\yijing-video')
 ap.add_argument('--sheet', type=int, default=0, help='每 N 集拼一张总联系表；0 = 不拼')
 args = ap.parse_args()
 P = args.project
@@ -126,6 +126,52 @@ val = [STRUCT[e] for e in order if STRUCT[e]]
 if val and val.count('debate') > len(val) / 2:
     problems.append(f'分歧型 {val.count("debate")}/{len(val)} 超过一半，分歧不够硬的爻改回反误读型')
 struct_cnt = {k: val.count(k) for k in ('misread', 'debate', 'failure')}
+
+# —— callback 链：每集预告（overlay.nextLabel）指向的下一爻，必须是目录里的下一集 ——
+# 标签形如「下一爻 · 乾 九二 · 第二步 見」「下一卦 · 蒙 初六 · …」「下一篇 · 第二篇 争与合 · …」；
+# 卦末（上九 / 上六）乾、坤预告用九 / 用六，其余卦末预告下一卦初爻；篇末预告下一篇
+CH_END = {4: '需', 10: '訟', 16: '謙', 24: '隨', 30: '咸', 36: '損', 40: '蹇', 46: '困', 52: '漸', 58: '渙'}   # 篇末卦 → 下一篇首卦
+cast_by = {h['num']: h for h in cast}
+def yao_name(k, hx):
+    lines = cast_by[hx]['lines']; yang = lines[k - 1] == '1'; POS = ['初', '二', '三', '四', '五', '上']
+    return (POS[k - 1] + ('九' if yang else '六')) if k in (1, 6) else (('九' if yang else '六') + POS[k - 1])
+def expected_next(hx, y):
+    if y == 6:
+        if hx in (1, 2): return (hx, 0)                    # 乾、坤卦末预告用九 / 用六
+        return (hx + 1, 1)
+    return (hx, y + 1)
+for f in sorted(glob.glob(os.path.join(P, 'content', 'ep*.json'))):
+    name = os.path.splitext(os.path.basename(f))[0]
+    ep = json.load(open(f, encoding='utf-8')); eid = ep.get('id', name); m = EPS.match(eid)
+    if not m or eid in LEGACY: continue
+    hx, y = int(m.group(1)), int(m.group(2))
+    out_scene = ep['scenes'][-1]; label = ((out_scene.get('overlay') or {}).get('nextLabel') or '')
+    if not label: continue
+    exp_h, exp_y = expected_next(hx, y)
+    exp_name = '用九' if (exp_h == 1 and exp_y == 0) else '用六' if (exp_h == 2 and exp_y == 0) else HEX_NAME.get(exp_h, '')
+    if hx in CH_END and y == 6:
+        ok = label.startswith('下一篇')
+    elif exp_y is None:
+        ok = exp_name in label
+    elif exp_y == 0:
+        ok = exp_name in label
+    else:
+        ok = (exp_name in label) and (yao_name(exp_y, exp_h) in label)
+    if not ok: problems.append(f'{eid}：预告「{label}」与目录的下一集不符，应为 {exp_name} {yao_name(exp_y, exp_h) if exp_y else ""}')
+
+# —— 跨集重复（只提醒）：钩子套同一句式、同一人物在同一篇里栽两次 ——
+hooks = {}; persons = {}
+for f in sorted(glob.glob(os.path.join(P, 'content', 'ep*.json'))):
+    ep = json.load(open(f, encoding='utf-8')); eid = ep.get('id', '')
+    if eid not in script_ids or eid in LEGACY: continue
+    h = ep['scenes'][0].get('voice', '')
+    hooks.setdefault(re.sub(r'[，。？：「」、；]', '', h)[-6:], []).append(eid)          # 钩子去掉标点后的句尾 6 字
+    for who in {s.get('person') for s in ep['scenes'] if s.get('type') == 'story' and s.get('person')}:
+        persons.setdefault(who, []).append(eid)
+for k, v in hooks.items():
+    if len(v) > 1: notes.append(f'钩子句式重复「…{k}」：{"、".join(v)}，换一种开场')
+for who, v in persons.items():
+    if len(v) > 1: notes.append(f'史例人物重复「{who}」：{"、".join(v)}，同一人物别在一篇里用两次')
 
 # —— 汇总 ——
 cards = glob.glob(os.path.join(SEASON, 'cards', '*.json'))

@@ -7,7 +7,7 @@
   python <技能>/tools/safe_preview.py some.png --pace douyin         # 已有的一帧
 输出 out/review/<名字>-safe-<秒>.jpg，并打印每个遮挡区里的「内容像素」占比（>0.1% 就是有东西被挡）。
 """
-import argparse, json, os, subprocess, sys, tempfile
+import os, argparse, json, os, subprocess, sys, tempfile
 from PIL import Image, ImageDraw, ImageFont
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,7 +44,7 @@ def annotate(img, out, title):
     d.rectangle([0, T, Lf, H - B], fill=red); d.rectangle([W - R, T, W, H - B], fill=red)
     d.rectangle([Lf, T, W - R, H - B], outline=(30, 160, 70, 230), width=4)
     base = img.convert('RGBA'); base.alpha_composite(ov)
-    try: font = ImageFont.truetype('C:/Windows/Fonts/msyh.ttc', 30)
+    try: font = ImageFont.truetype(os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts', 'msyh.ttc'), 30)
     except Exception: font = ImageFont.load_default()
     dr = ImageDraw.Draw(base); dr.text((Lf + 16, H - B - 44), f'安全区 {W - Lf - R}×{H - T - B}　红=被界面挡住　{title}', fill=(30, 110, 50, 255), font=font)
     base.convert('RGB').save(out, quality=90)

@@ -247,6 +247,20 @@ export const OverlayView: React.FC<{ overlay: OverlaySpec; scene: Scene; scale?:
                 {note}
               </div>
             )}
+            {rail && scene.type === 'principle' && hasYao(scene) && scene.yao! > 0 && (() => {
+              // 精讲处境场的人物卡：当前步一个大字 + 人物处境 + 这一句白话，把下半屏用起来
+              const cur = rail.find((s) => s.yao === scene.yao);
+              const CN = ['零', '一', '二', '三', '四', '五', '六'];
+              return cur ? (
+                <div style={{ marginTop: 28, display: 'flex', alignItems: 'center', gap: 40, padding: '28px 48px', border: `2px solid ${C.goldDark}`, borderRadius: 8, background: 'rgba(251, 246, 234, 0.78)', maxWidth: 920, ...r4 }}>
+                  <div style={{ fontFamily: FONT_SEAL, fontSize: 128, color: C.cinnabar, lineHeight: 1 }}>{cur.word}</div>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left' }}>
+                    <div style={{ fontFamily: FONT_BODY, fontSize: 30, color: C.cinnabar, letterSpacing: 6 }}>第{CN[cur.yao]}步{cur.label ? ` · ${cur.label}` : ''}</div>
+                    <div style={{ fontFamily: FONT_BODY, fontSize: 38, color: C.ink, lineHeight: 1.5, marginTop: 8, maxWidth: 640 }}>{scene.voice}</div>
+                  </div>
+                </div>
+              ) : null;
+            })()}
             {isCommentary && scene.items.map((it, j) => {
               const p = interpolate(frame, [36 + j * 10, 50 + j * 10], [0, 1], CLAMP);
               return (

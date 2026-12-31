@@ -29,11 +29,26 @@ def kanseki(book):
                     KAN_TEXT[book] += open(os.path.join(d, f), encoding='utf-8', errors='ignore').read()
     return KAN_TEXT[book]
 
+JING = norm(''.join(u['text'] for u in json.load(open(os.path.join(HERE, '..', 'season', 'series.json'), encoding='utf-8'))['units']))   # 经传全文：basis 可以引卦辞、彖、象
+WARNS = []
+QUOTED = re.compile(r'「([^」]{4,})」')
+NUM = re.compile(r'[一二三四五六七八九十百千两0-9]{1,4}(年|月|日|里|人|岁|次|国|州|郡|县)')
+def basis_sources(c):
+    return norm(''.join(r.get('quote', '') for r in c.get('readings', [])) + ''.join(d.get('quote', '') for d in c.get('story_detail') or [])) + JING
+def missing_basis_quotes(c, where, txt):
+    """依据 txt 里「」引的句子，逐段（省略号拆开）在本卡读法 / 史例细节 / 经传里找不到就返回问题列表。"""
+    out = []
+    for seg in QUOTED.findall(txt or ''):
+        for piece in [x for x in re.split(r'…+|\.\.\.', seg) if len(norm(x)) >= 3]:
+            if norm(piece) not in basis_sources(c): out.append(f'{where} 的依据引文不在本卡读法或经传里：「{piece}」')
+    return out
+
 def check(path):
     c = json.load(open(path, encoding='utf-8'))
     raw_p = os.path.join(RAW, os.path.basename(path))
     fails = []
-    if not os.path.exists(raw_p): return c, ['缺材料包 ' + os.path.basename(path)], []
+    warns = []
+    if not os.path.exists(raw_p): return c, ['缺材料包 ' + os.path.basename(path)], [], []
     raw = json.load(open(raw_p, encoding='utf-8'))
     body = {e['book']: norm(e.get('text', '')) for e in raw['excerpts'] if e.get('found')}
     for r in c.get('readings', []):
@@ -53,6 +68,13 @@ def check(path):
     for p in ps:
         if len(p.get('line', '')) > 30: fails.append(f"原则「{p.get('title')}」口播句超 30 字（{len(p['line'])}）")
         if not p.get('basis'): fails.append(f"原则「{p.get('title')}」没有 basis")
+    # 依据里的引号句必须能在本卡读法的 quote、史例细节或经传全文里找到（省略号「……」拆开各段查）
+    for where, txt in [('原则「%s」' % p.get('title'), p.get('basis', '')) for p in ps] + [('边界', (c.get('boundary') or {}).get('basis', ''))]:
+        fails += missing_basis_quotes(c, where, txt)
+    # 看点不得把 risks 里标了存疑的说法当结论：risks 引号里的短语再出现在 modern_gist 的引号里就算
+    risk_q = {norm(x) for r in c.get('risks', []) for x in QUOTED.findall(r)}
+    for seg in QUOTED.findall(c.get('modern_gist', '')):
+        if norm(seg) in risk_q: fails.append(f'看点把存疑点里的「{seg}」当成了结论（risks 已标存疑）')
     b = c.get('boundary') or {}
     if not b.get('title') or not b.get('line'): fails.append('缺 boundary')
     elif len(b['line']) > 40: fails.append(f"边界句超 40 字（{len(b['line'])}）")
@@ -74,16 +96,25 @@ def check(path):
         # 只比文字：去掉西文校勘标记、段落符和全部标点，写手加不加引号、用哪种逗号都不影响
         strip = lambda x: re.sub(r'[\x00-\x7F]+|¶|[^\u4e00-\u9fff\u3400-\u4dbf]', '', x)
         if strip(q) not in strip(kanseki(book)): fails.append(f'story_detail 的话不在《{book}》刻本里：「{q[:24]}」')
-    return c, fails, [r.get('risks', []) for r in [c]]
+        # 白话里的数字（年份、岁数、里数）应当来自 quote；来自刻本上下文的可接受，只提醒不拦
+        for m in NUM.findall(d.get('note', '')):
+            if m not in d['quote'] and m not in kanseki(book): warns.append(f'story_detail「{who}」白话里的「{m}」既不在 quote 也不在刻本里')
+    return c, fails, [r.get('risks', []) for r in [c]], warns
 
-bad_total = 0
-rows = []
-for p in sorted(glob.glob(os.path.join(CARDS, '*.json'))):
-    c, fails, risks = check(p)
-    bad_total += bool(fails)
-    rows.append((os.path.basename(p)[:-5], c.get('hex_name', ''), c.get('yao_name', ''), len(c.get('readings', [])), len(risks[0]), (c.get('review') or {}).get('status', '?'), fails))
-for id_, hx, y, n, nr, st, fails in rows:
-    print(f"{'✗' if fails else '✓'} {id_} {hx}·{y:<3} 读法 {n} 家  存疑 {nr} 条  审核 {st}")
-    for f in fails: print('     FAIL ' + f)
-print(f'\n卡片 {len(rows)} 张，通过 {len(rows) - bad_total} 张，不通过 {bad_total} 张')
-sys.exit(1 if bad_total else 0)
+def main():
+    bad_total = 0
+    rows = []
+    for p in sorted(glob.glob(os.path.join(CARDS, '*.json'))):
+        c, fails, risks, warns = check(p)
+        bad_total += bool(fails)
+        rows.append((os.path.basename(p)[:-5], c.get('hex_name', ''), c.get('yao_name', ''), len(c.get('readings', [])), len(risks[0]), (c.get('review') or {}).get('status', '?'), fails))
+    for id_, hx, y, n, nr, st, fails in rows:
+        print(f"{'✗' if fails else '✓'} {id_} {hx}·{y:<3} 读法 {n} 家  存疑 {nr} 条  审核 {st}")
+        for f in fails: print('     FAIL ' + f)
+        for w in warns: print('     ⚠ ' + w)
+    print(f'\n卡片 {len(rows)} 张，通过 {len(rows) - bad_total} 张，不通过 {bad_total} 张')
+    sys.exit(1 if bad_total else 0)
+
+
+if __name__ == '__main__':
+    main()

@@ -5,7 +5,7 @@
   python selftest.py                      # 快速：数据、校验器、爻卡、定位、字体
   python selftest.py --visual             # 另做视觉回归：渲染演示集关键帧与标准图比对（约 2 分钟）
   python selftest.py --update-golden      # 确认画面没问题后，用当前渲染刷新标准图
-  python selftest.py --project D:\\yijing-video
+  python selftest.py --project <工程>
 
 检查项（每项 PASS / FAIL，最后汇总）：
   1 数据表     经 64 卦、386 爻辞；传 64 彖、64 大象、386 小象；全书目录 1434 个单元且引用自洽
@@ -25,7 +25,7 @@ sys.path.insert(0, HERE)
 PY = sys.executable
 results = []
 _REG = []          # 注册的检查项，main() 里按层执行
-FAST = {'1 数据表', '5 定位规则'}   # 秒级，--fast 只跑这些加单元测试
+FAST = {'1 数据表', '5 定位规则', '6 可移植性'}   # 秒级，--fast 只跑这些加单元测试
 def _reg(name, fn, fast=False):
     _REG.append((name, fn, fast or name in FAST))
 def check(name, fn):
@@ -52,7 +52,7 @@ def t_data():
 _reg('1 数据表', t_data)
 
 # ---------- 2 剧本校验器 ----------
-ap = argparse.ArgumentParser(); ap.add_argument('--project', default=r'D:\yijing-video'); ap.add_argument('--visual', action='store_true'); ap.add_argument('--fast', action='store_true', help='只跑秒级：单元测试 + 数据表 + 定位规则'); ap.add_argument('--update-golden', action='store_true')
+ap = argparse.ArgumentParser(); ap.add_argument('--project', default=os.environ.get('YJ_PROJECT') or r'D:\yijing-video'); ap.add_argument('--visual', action='store_true'); ap.add_argument('--fast', action='store_true', help='只跑秒级：单元测试 + 数据表 + 定位规则'); ap.add_argument('--update-golden', action='store_true')
 args = ap.parse_args([])          # 导入时用默认值；命令行参数在 main() 里解析
 P = args.project
 VAL = os.path.join(P, 'scripts', 'validate.py')
@@ -128,7 +128,14 @@ def t_fonts():
     need = {'Chong Xi Small Seal': '崇羲篆体（片名和卦名）', 'KaiTi': '楷体', 'SimSun': '宋体', 'Noto Serif SC': 'Noto Serif SC（正文）', 'HanaMinB': '花园明朝 B（读刻本异体字）'}
     missing = {v: k for k, v in need.items() if k not in fam}
     return (not missing), ('全部已装：' + '、'.join(need.values())) if not missing else '未安装：' + '、'.join(f'{v}（{k}）' for v, k in missing.items())
-_reg('6 字体', t_fonts)
+_reg('6b 字体', t_fonts)
+
+# ---------- 6 可移植性 ----------
+def t_portable():
+    r = subprocess.run([PY, os.path.join(HERE, 'portability_check.py')], capture_output=True, text=True, encoding='utf-8', errors='replace')
+    out = (r.stdout or '') + (r.stderr or '')
+    return r.returncode == 0, out.strip().splitlines()[-1] if out.strip() else '无输出'
+_reg('6 可移植性', t_portable, fast=True)
 
 # ---------- 7 视觉回归 ----------
 GOLD = os.path.join(TESTS, 'golden')
