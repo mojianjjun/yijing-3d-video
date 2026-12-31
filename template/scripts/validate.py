@@ -142,7 +142,8 @@ def check_episode(ep: dict, filename: str = "") -> tuple[list[str], list[str]]:
 
     scenes = ep.get("scenes") or []
     if not 3 <= len(scenes) <= 8:
-        if not (ep.get("kind") == "overview" and len(scenes) <= 16): warns.append(f"场景数 {len(scenes)}，建议 3–8 个（导览 kind=overview 可到 16）")
+        LONG = {"overview": 16, "long": 60}      # 导览可到 16 场，精讲（kind=long）可到 60 场
+    if len(scenes) > LONG.get(ep.get("kind"), 8): warns.append(f"场景数 {len(scenes)}，建议 3–8 个（导览可到 16、精讲可到 60）")
     pace = ep.get("pace", "classic")
     if pace not in PACES:
         errors.append(f"未知 pace「{pace}」，可选 classic / douyin")
@@ -217,7 +218,7 @@ def check_episode(ep: dict, filename: str = "") -> tuple[list[str], list[str]]:
             if len(voice) > 40:
                 errors.append(where(i, f"口播 {len(voice)} 字，超过 40 字上限"))
             elif len(voice) > 30:
-                warns.append(where(i, f"口播 {len(voice)} 字，建议不超过 30 字"))
+                warns.append(where(i, f"口播 {len(voice)} 字，建议不超过 {40 if ep.get('kind') == 'long' else 30} 字")) if len(voice) > (40 if ep.get('kind') == 'long' else 30) else None
             hit = re.search(r"[0-9A-Za-z]+", voice)
             if hit:
                 errors.append(where(i, f"口播含阿拉伯数字或字母「{hit.group()}」，改写成汉字"))
@@ -279,7 +280,8 @@ def check_episode(ep: dict, filename: str = "") -> tuple[list[str], list[str]]:
                     warns.append(where(i, f"{key}「{val}」在 {'、'.join(hits)} 中都出现，建议用 yao 指明是哪一爻"))
 
     if 0 < total < 20 or total > 120:
-        warns.append(f"各场景最短时长合计 {total:.0f} 秒，建议全片 30–90 秒")
+        if ep.get('kind') not in ('long', 'overview'):
+            warns.append(f"各场景最短时长合计 {total:.0f} 秒，建议全片 30–90 秒")
     # 全书感：抖音剧本每场带 step（卦内第几步，如「第三步 · 惕」），收尾带 callback（接上一爻哪句话）
     if ep.get("pace", "classic") == "douyin":
         if not any(isinstance(sc.get("step"), str) and sc.get("step") for sc in ep.get("scenes", [])):

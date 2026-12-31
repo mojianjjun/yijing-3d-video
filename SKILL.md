@@ -4,7 +4,7 @@ description: "做易经视频、周易视频、讲一爻、讲一卦、八卦 3D
 tags: [周易, 易经, 国学, 短视频, Remotion, three.js, 抖音, 爻卡, edge-tts, 全书]
 metadata:
   tags: yijing, 周易, 易经, remotion, three.js, video, 3d, 国学, 八卦, 爻辞, 易传, 爻卡
-  version: "2.6.0"
+  version: "2.7.0"
 ---
 
 # 易经全书视频（Remotion + three.js）
@@ -17,6 +17,7 @@ metadata:
 | 你要做的事 | 去哪一层 | 入口 |
 |---|---|---|
 | 补或重建经传数据表 | 1 资料层 | `tools/build_yizhuan.py` |
+| **精讲线骨架**（一卦一集，6–12 分钟） | 2 剧本层 | `tools/script_long.py <卦号>` 自动生成 L00N.json，润色讲解句后 `make_episode.py L00N` 出片 |
 | **卦级规划**（卦眼、六爻递进、前后卦） | 1 资料层 | `tools/plan_hex.py new <卦号>` 生成骨架，填 `season/plan/<卦号>.json`；没规划的卦不能写剧本 |
 | 给某一爻建卡 | 1 资料层 | `tools/build_cards.py` → [references/card-guide.md](references/card-guide.md) |
 | 爻卡两轮独立盲审（写卡之后） | 1 资料层 | `tools/review_cards.py`（两份提示词模板 `references/card-review-prompt.md`、`card-review-prompt-2.md`） |
@@ -52,6 +53,7 @@ yijing-3d-video/
 │  ├─ verify_cards.py          爻卡机器验收：引文逐字回查、字段硬规则
 │  ├─ review_cards.py          交叉审调度：plan → apply → approve / rework
 │  ├─ make_episode.py          一条命令出一集
+│  ├─ script_long.py           精讲线骨架：一卦一集，引文与注疏自动取，讲解句待润色
 │  ├─ plan_hex.py              卦级规划：骨架、校验；没规划的卦不能写剧本
 │  ├─ script_from_card.py      从爻卡生成「写剧本」提示词（带卦内第几步与上一步；前置条件由脚本守）
 │  ├─ story_detail.py          到正史刻本里定位史例细节（年龄、地点、原话），产出填卡材料
@@ -266,5 +268,5 @@ python <技能>/tools/season_check.py D:\yijing-video --sheet 10   # 另出总�
 - 声音克隆暂不做。
 
 - 主线：抖音逐爻 386 集；长视频精讲线（74 集 + 传专题）复用同一批爻卡，待短视频线跑顺后从乾卦起周更。
-- 现状（2026-12-30）：第一篇「天地之始」乾坤屯蒙四卦全部完成——26 张爻卡两轮独立盲审通过（含乾用九、坤用六），24 集短视频按三种结构型出片（ep101–106、201–206、301–306、401–406），篇首导览 ov01 出片（105 秒）。全书 11 篇，其余 10 篇按同一流程推进；精讲线（B 线）格式待做样板。
+- 现状（2026-12-31）：第一篇「天地之始」乾坤屯蒙四卦完成——26 张爻卡两轮独立盲审通过，24 集短视频出片，篇首导览 ov01 出片；精讲线（B 线）样板 L001 乾卦精讲出片（5 分 14 秒，37 场），骨架由 `tools/script_long.py` 自动生成。其余 10 篇按同一流程推进。
 - 横屏版、封面、与发布技能的对接：暂不做。
