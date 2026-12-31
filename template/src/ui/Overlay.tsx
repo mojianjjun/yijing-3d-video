@@ -20,7 +20,30 @@ const nextYao = (hexNum: number, yao: number) => {
 
 // 文字层：所有场景共用一套版式，由 overlay 字段驱动。
 // scale 是节奏预设的字号倍率（douyin 为 1.3）
-export const OverlayView: React.FC<{ overlay: OverlaySpec; scene: Scene; scale?: number; L?: Layout }> = ({ overlay, scene, scale = 1, L = LAYOUT.classic }) => {
+export type Step = { yao: number; word: string; label?: string };
+
+// 六步进度轨（精讲用）：走过的填实，当前的朱砂并标人物处境，没走的浅灰。
+// 让观众任何一刻都知道「走到哪一步」，也把卦象与文字之间的空白用起来。
+const StepRail: React.FC<{ steps: Step[]; current: number; top?: number; frame: number }> = ({ steps, current, top = 880, frame }) => {
+  const rise = interpolate(frame, [6, 26], [12, 0], CLAMP);
+  const alpha = interpolate(frame, [6, 26], [0, 1], CLAMP);
+  return (
+    <div style={{ position: 'absolute', left: 0, right: 0, top, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', gap: 54, transform: `translateY(${rise}px)`, opacity: alpha }}>
+      {steps.map((s) => {
+        const done = s.yao < current, now = s.yao === current;
+        return (
+          <div key={s.yao} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 110 }}>
+            <div style={{ width: 18, height: 18, borderRadius: 9, border: `3px solid ${now ? C.cinnabar : done ? C.goldDark : 'rgba(60,50,30,0.25)'}`, background: now ? C.cinnabar : done ? C.goldDark : 'transparent', marginBottom: 10 }} />
+            <div style={{ fontFamily: FONT_TITLE, fontSize: 44, color: now ? C.cinnabar : done ? C.ink : 'rgba(60,50,30,0.4)', letterSpacing: 2, lineHeight: 1.1 }}>{s.word}</div>
+            {s.label && <div style={{ fontFamily: FONT_BODY, fontSize: 24, color: now ? C.inkSoft : 'rgba(60,50,30,0.35)', marginTop: 4, whiteSpace: 'nowrap' }}>{now || done ? s.label : ''}</div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+export const OverlayView: React.FC<{ overlay: OverlaySpec; scene: Scene; scale?: number; L?: Layout; rail?: Step[] }> = ({ overlay, scene, scale = 1, L = LAYOUT.classic, rail }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const isQuote = scene.type === 'quote';
@@ -105,6 +128,9 @@ export const OverlayView: React.FC<{ overlay: OverlaySpec; scene: Scene; scale?:
 
   const body = (
     <>
+      {rail && hasYao(scene) && scene.yao! > 0 && ['hexagram', 'commentary', 'principle', 'story', 'quote'].includes(scene.type) && (
+        <StepRail steps={rail} current={scene.yao!} top={L.railTop ?? 880} frame={frame} />
+      )}
       {/* 盖章动画的印章：固定在版式指定的页面位置，不与标题同处一个容器，免得压字 */}
       {overlay.stamp && !isOutro && <Seal text="易經" size={96} style={{ position: 'absolute', ...L.stampSeal }} stamp={stamp} />}
       {tag && (

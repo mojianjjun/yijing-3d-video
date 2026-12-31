@@ -42,11 +42,21 @@ export type Layout = {
   contentShift: number;          // 内容列中心相对画面中线的偏移：安全区左右不对称，抖音要左移 45px
   textTop: number; textTopAlt: number; captionTop: number; titleMax: number;
   boundaryTop: number;            // 边界卡没有三维内容，上移到安全区中间，免得上半屏空着
+  railTop?: number;               // 精讲：六步进度轨的 y（卦象与文字之间）
   tag: { tl: React.CSSProperties; tr: React.CSSProperties };
   frameSeal: React.CSSProperties; stampSeal: React.CSSProperties;
   nextGap: number; nextMax: number; nextSeal: boolean;
 };
-export const LAYOUT: Record<'douyin' | 'classic', Layout> = {
+export const LAYOUT: Record<'douyin' | 'classic' | 'long', Layout> = {
+  // 精讲：卦象缩到 0.8，让出一条带给六步进度轨；文字与字幕位置同慢节奏
+  long: {
+    canvasTop: CANVAS_SHIFT + 40, canvasScale: 0.8, canvasLeft: 0, contentShift: 0,
+    textTop: 1070, textTopAlt: 1100, captionTop: 1726, titleMax: 850, boundaryTop: 1100, railTop: 880,
+    tag: { tl: { left: 104, top: 118 }, tr: { right: 104, top: 118 } },
+    frameSeal: { right: 72, bottom: 74 },
+    stampSeal: { right: 230, top: 1400 },
+    nextGap: 44, nextMax: 620, nextSeal: true,
+  },
   douyin: {
     // 三维层里卦象占 y 465–1460：缩放 0.62、上移后落在页面 y 240–857；左移 45 让中心对到安全区中心
     canvasTop: -48, canvasScale: 0.62, canvasLeft: -45, contentShift: -45,

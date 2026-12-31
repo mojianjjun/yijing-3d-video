@@ -71,7 +71,9 @@ def build(h):
     add('text', '六步走完。' + pl['xugua']['why'], overlay=ov(f'{name}之後是{cast[nex]["name"]}'))
     add('morph', f'下一卦：{cast[nex]["name"]}。', **{'from': h, 'to': nex},
         overlay=dict(nextLabel=f'下一卦 · {cast[nex]["name"]} · 精講', nextText=cast[nex]['title']))
-    return {'id': f'L{h:03d}', 'kind': 'long', 'title': f'{name}卦精讲', 'pace': 'classic', 'scenes': SC}
+    # 六步进度轨：字用数据表的繁体爻题末字不够准，先用规划的 word（写手改成繁体），label 留空由写手填人物处境
+    steps = [{'yao': st['yao'], 'word': st.get('word', ''), 'label': st.get('label', '')} for st in pl['steps'] if st['yao'] > 0]
+    return {'id': f'L{h:03d}', 'kind': 'long', 'title': f'{name}卦精讲', 'pace': 'classic', 'steps': steps, 'scenes': SC}
 for h in hs:
     out = os.path.join(P, 'content', f'L{h:03d}.json')
     if os.path.exists(out) and not force: print(f'L{h:03d} 已存在，跳过（--force 覆盖）'); continue

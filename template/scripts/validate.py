@@ -141,8 +141,7 @@ def check_episode(ep: dict, filename: str = "") -> tuple[list[str], list[str]]:
         errors.append(f"id「{ep.get('id')}」不合法（只允许字母、数字、下划线、连字符）")
 
     scenes = ep.get("scenes") or []
-    if not 3 <= len(scenes) <= 8:
-        LONG = {"overview": 16, "long": 60}      # 导览可到 16 场，精讲（kind=long）可到 60 场
+    LONG = {"overview": 16, "long": 60}          # 导览可到 16 场，精讲（kind=long）可到 60 场
     if len(scenes) > LONG.get(ep.get("kind"), 8): warns.append(f"场景数 {len(scenes)}，建议 3–8 个（导览可到 16、精讲可到 60）")
     pace = ep.get("pace", "classic")
     if pace not in PACES:

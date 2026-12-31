@@ -90,5 +90,7 @@ export type EpisodeData = {
   lead: number;
   subtitles?: boolean;
   pace?: Pace;
+  kind?: 'overview' | 'long';                                   // 精讲 / 导览
+  steps?: { yao: number; word: string; label?: string }[];      // 精讲：六步进度轨（字用繁体；label 是人物处境，如「第四年」）
   scenes: Scene[];
 };

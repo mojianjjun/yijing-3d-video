@@ -32,7 +32,8 @@ export const HexScene: React.FC<{
   appear?: boolean; // 是否播放生长动画
   highlight?: number; // 高亮第几爻（0 起）；其余爻压暗
   fast?: boolean; // 抖音节奏：爻快速弹出
-}> = ({ lines, to, morphAt = 48, dim = 1, appear = true, highlight, fast }) => {
+  others?: number; // 没被讲的爻相对整体的透明度倍率（精讲 0.45，短视频 0.3）
+}> = ({ lines, to, morphAt = 48, dim = 1, appear = true, highlight, fast, others = 0.3 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const MORPH_LEN = 36;
@@ -63,7 +64,7 @@ export const HexScene: React.FC<{
       grow: g,
       color: gold.clone().lerp(lacquer, split).getStyle(),
       // 被讲的爻即使处在半透明背景里（quote 场景 dim=0.5）也保持清晰
-      opacity: othersDim ? dim * 0.3 : focused && dim < 1 ? Math.min(1, dim + 0.5) : dim,
+      opacity: othersDim ? dim * others : focused && dim < 1 ? Math.min(1, dim + 0.5) : dim,
       glow: changing ? glow : pulse,
     };
   });
@@ -77,7 +78,11 @@ export const HexScene: React.FC<{
 };
 
 /* ---------- 按场景类型分派 ---------- */
-export const Scene3D: React.FC<{ scene: Scene }> = ({ scene }) => {
+// long：精讲。讲解时卦象是常驻坐标，淡化得少；短视频（抖音）淡化得多，突出文字
+export const Scene3D: React.FC<{ scene: Scene; long?: boolean }> = ({ scene, long }) => {
+  const DIM_TEXT = long ? 0.55 : 0.32;      // commentary / principle / 处境
+  const DIM_QUOTE = long ? 0.65 : 0.5;     // quote / story
+  const OTHERS = long ? 0.45 : 0.3;        // 没被讲的爻相对整体的倍率
   switch (scene.type) {
     case 'wheel':
       return <WheelScene />;
@@ -88,14 +93,14 @@ export const Scene3D: React.FC<{ scene: Scene }> = ({ scene }) => {
         <HexScene lines={getHexagram(scene.hexagram).lines} highlight={yaoIndex(scene)} fast />
       ) : null;
     case 'principle':
-      return <HexScene lines={getHexagram(scene.hexagram).lines} appear={false} dim={0.32} highlight={yaoIndex(scene)} />;
+      return <HexScene lines={getHexagram(scene.hexagram).lines} appear={false} dim={DIM_TEXT} others={OTHERS} highlight={yaoIndex(scene)} />;
     case 'outro':
-      return <HexScene lines={getHexagram(scene.hexagram).lines} appear={false} dim={0.5} highlight={yaoIndex(scene)} />;
+      return <HexScene lines={getHexagram(scene.hexagram).lines} appear={false} dim={DIM_QUOTE} others={OTHERS} highlight={yaoIndex(scene)} />;
     case 'commentary':
     case 'story':
       // 资料卡：有卦则压暗常驻，没有则不出三维
       return scene.hexagram !== undefined ? (
-        <HexScene lines={getHexagram(scene.hexagram).lines} appear={false} dim={0.32} highlight={yaoIndex(scene)} />
+        <HexScene lines={getHexagram(scene.hexagram).lines} appear={false} dim={DIM_TEXT} others={OTHERS} highlight={yaoIndex(scene)} />
       ) : null;
     case 'morph':
       return (
@@ -107,7 +112,7 @@ export const Scene3D: React.FC<{ scene: Scene }> = ({ scene }) => {
       );
     case 'quote':
       return scene.hexagram ? (
-        <HexScene lines={getHexagram(scene.hexagram).lines} appear={false} dim={0.5} highlight={yaoIndex(scene)} />
+        <HexScene lines={getHexagram(scene.hexagram).lines} appear={false} dim={DIM_QUOTE} others={OTHERS} highlight={yaoIndex(scene)} />
       ) : null;
     default:
       return null; // text：纯文字

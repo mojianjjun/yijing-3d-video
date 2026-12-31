@@ -1,6 +1,6 @@
 # 全书视频 · 进度台账
 
-更新：2026-12-30，由 `tools/season_check.py` 自动回写。全季配置见 `season/config.json`。
+更新：2026-12-31，由 `tools/season_check.py` 自动回写。全季配置见 `season/config.json`。
 
 ## 总览
 

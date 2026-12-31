@@ -22,7 +22,7 @@ export const Episode: React.FC<EpisodeData> = (ep) => {
   // 节奏预设：douyin 字号放大 1.3 倍，场景切换不闪白（抖音没有耐心看转场）
   const douyin = ep.pace === 'douyin';
   const scale = douyin ? 1.2 : 1;
-  const L = LAYOUT[douyin ? 'douyin' : 'classic'];
+  const L = LAYOUT[douyin ? 'douyin' : ep.kind === 'long' ? 'long' : 'classic'];
   const F = ep.scenes.map((s) => s.frames);
   const STARTS = F.map((_, i) => F.slice(0, i).reduce((a, b) => a + b, 0));
   const sceneAt = (frame: number) => {
@@ -49,7 +49,7 @@ export const Episode: React.FC<EpisodeData> = (ep) => {
           <CameraDirector cameras={ep.scenes.map(cameraFor)} sceneAt={sceneAt} />
           {ep.scenes.map((s, i) => (
             <Sequence key={i} layout="none" from={STARTS[i]} durationInFrames={F[i]}>
-              <Scene3D scene={s} />
+              <Scene3D scene={s} long={ep.kind === 'long'} />
             </Sequence>
           ))}
         </ThreeCanvas>
@@ -74,7 +74,7 @@ export const Episode: React.FC<EpisodeData> = (ep) => {
       {ep.scenes.map((s, i) =>
         s.overlay || hasYao(s) ? (
           <Sequence key={i} from={STARTS[i]} durationInFrames={F[i]}>
-            <OverlayView overlay={s.overlay ?? {}} scene={s} scale={scale} L={L} />
+            <OverlayView overlay={s.overlay ?? {}} scene={s} scale={scale} L={L} rail={ep.kind === 'long' ? ep.steps : undefined} />
           </Sequence>
         ) : null,
       )}
